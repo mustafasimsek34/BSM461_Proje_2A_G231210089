@@ -1,0 +1,112 @@
+{
+  "makine": "Windows-11-10.0.26300-SP0",
+  "olay_saniye": 50,
+  "deneyler": [
+    {
+      "gonderilen": 200,
+      "alinan": 193,
+      "gec_gonderilen": 10,
+      "gec_atilan": 7,
+      "toplam_kayip": 7,
+      "olay_saniye": 50,
+      "watermark_dakika": 1,
+      "gec_orani_yuzde": 5,
+      "olaydan_mongo_p99_s": 9.697,
+      "olaydan_mongo_en_yavas_s": 9.717
+    },
+    {
+      "gonderilen": 200,
+      "alinan": 199,
+      "gec_gonderilen": 10,
+      "gec_atilan": 1,
+      "toplam_kayip": 1,
+      "olay_saniye": 50,
+      "watermark_dakika": 2,
+      "gec_orani_yuzde": 5,
+      "olaydan_mongo_p99_s": 9.218,
+      "olaydan_mongo_en_yavas_s": 9.238
+    },
+    {
+      "gonderilen": 200,
+      "alinan": 199,
+      "gec_gonderilen": 30,
+      "gec_atilan": 1,
+      "toplam_kayip": 1,
+      "olay_saniye": 50,
+      "watermark_dakika": 2,
+      "gec_orani_yuzde": 15,
+      "olaydan_mongo_p99_s": 10.725,
+      "olaydan_mongo_en_yavas_s": 10.745
+    }
+  ],
+  "docker": {
+    "cpu": 8,
+    "bellek_bayt": 8225140736,
+    "surum": "29.9.3"
+  },
+  "kafka_bolumleri": {
+    "urun_id": {
+      "bolumler": [
+        722,
+        288,
+        147,
+        421,
+        199,
+        138,
+        485,
+        1600
+      ],
+      "en_yogun_ortalamaya_oran": 3.2
+    },
+    "siparis_id": {
+      "bolumler": [
+        515,
+        487,
+        507,
+        492,
+        501,
+        479,
+        511,
+        508
+      ],
+      "en_yogun_ortalamaya_oran": 1.03
+    }
+  },
+  "kural_ve_gecikme": {
+    "stok_baslangic": 150,
+    "stok_son": 25,
+    "ayni_satis_kafka_kopyasi": 2,
+    "ayni_satis_defter_kaydi": 1,
+    "olaydan_mongodb_saniye": [
+      6.786,
+      4.734,
+      5.322
+    ],
+    "mongo_p99_ms": {
+      "sehir": 1.974,
+      "kritik": 2.764
+    },
+    "sorgu_tekrari": 200
+  },
+  "checkpoint_birikim": {
+    "spark_dururken_kafka_onayi": 1
+  },
+  "checkpoint_dogrulama": {
+    "olay": "yeniden-baslat",
+    "defter_kaydi": 1,
+    "stok_ve_ciro_defterle_uyumlu": true,
+    "checkpoint_id": "caab51af-eeec-4621-a1e9-889053efb985"
+  },
+  "kafka_kesintisi": {
+    "kafka_onayi": 0,
+    "teslim_hatasi": [
+      "KafkaError{code=_MSG_TIMED_OUT,val=-192,str=\"Local: Message timed out\"}"
+    ]
+  },
+  "kafka_toparlanma": {
+    "olay": "toparlandi",
+    "defter_kaydi": 1,
+    "stok_ve_ciro_defterle_uyumlu": true,
+    "checkpoint_id": "caab51af-eeec-4621-a1e9-889053efb985"
+  }
+}

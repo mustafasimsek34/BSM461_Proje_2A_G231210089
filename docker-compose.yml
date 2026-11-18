@@ -29,7 +29,8 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: ICERI
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_NUM_PARTITIONS: 3                       # yeni konular varsayılan 3 bölümlü
+      KAFKA_NUM_PARTITIONS: 8
+      KAFKA_LOG_RETENTION_HOURS: 720
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1     # tek düğüm → tek kopya (raporda tartışın!)
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -78,7 +79,8 @@ services:
   # ── Toplu ve akış işleme: Spark 3.5 — H6, H7, H9, H11 ─────────────────────
   # Kalıcı bir "tezgâh": işleri içinden spark-submit ile çalıştırırsınız.
   spark:
-    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    build: ./is
+    image: bsm461-spark:3.5.3
     container_name: bsm461-spark
     user: root
     command: ["sleep", "infinity"]
@@ -93,6 +95,7 @@ services:
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
       - spark-ivy:/opt/ivy          # indirilen kütüphaneler (ilk çalıştırmada bir kez)
+      - spark-checkpoint:/checkpoint
     depends_on:
       kafka:
         condition: service_healthy
@@ -155,13 +158,61 @@ services:
     container_name: bsm461-mongo
     profiles: ["servis"]
     ports:
-      - "27017:27017"        # mongodb://localhost:27017
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo-veri:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1}).ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  satis-pano:
+    image: bsm461-araclar:2
+    build: ./araclar
+    profiles: ["servis"]
+    command: ["python", "araclar/pano.py"]
+    working_dir: /kit
+    volumes:
+      - .:/kit:ro
+    ports:
+      - "127.0.0.1:8050:8050"
+    environment:
+      SATIS_DB: "${SATIS_DB:-satis_servis_v2}"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  satis-akis:
+    image: bsm461-spark:3.5.3
+    build: ./is
+    profiles: ["servis"]
+    command: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "is/akis_iskelet.py", "--sablon", "satis"]
+    working_dir: /kit
+    environment:
+      SATIS_DB: "${SATIS_DB:-satis_servis_v2}"
+      SATIS_KONU: "${SATIS_KONU:-satislar-v2}"
+      SATIS_WATERMARK: "${SATIS_WATERMARK:-2 minutes}"
+      SATIS_TETIKLEME: "${SATIS_TETIKLEME:-5 seconds}"
+    volumes:
+      - .:/kit:ro
+      - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
+      - spark-ivy:/opt/ivy
+      - spark-checkpoint:/checkpoint
+    depends_on:
+      kafka:
+        condition: service_healthy
+      s3-kur:
+        condition: service_completed_successfully
+      mongo:
+        condition: service_healthy
+    stop_grace_period: 25s
 
 volumes:
   mongo-veri:
   kafka-veri:
   s3-veri:
   spark-ivy:
+  spark-checkpoint:
   es-veri:

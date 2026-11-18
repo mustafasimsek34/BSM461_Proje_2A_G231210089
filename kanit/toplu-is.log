@@ -1,0 +1,85 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+[ÖLÇÜM] Z2_Format | JSON_Satir_Sayisi: 3000000 satir (Ham veri toplam kayit)
+[ÖLÇÜM] Z10_Kalite | Kirli_Eksik_Kayit: 6020 adet (Null veya <=0 degerli kayitlar)
+[ÖLÇÜM] Z10_Kalite | Tekrar_Eden_Kayit: 5947 adet (Ayni siparis_id tekrari)
+[ÖLÇÜM] Z10_Kalite | Temiz_Kayit_Sayisi: 2988033 adet (Analize giren net kayit)
+[ÖLÇÜM] Z2_Format | Ham_JSON_Boyut: 462631150 bayt (14 JSONL dosyası)
+[ÖLÇÜM] Z1_Olcek | Ortalama_Olay: 154.21 bayt (Satır sonu dahil)
+[ÖLÇÜM] Z2_Format | Kontrol_JSON_Boyut: 421999441 bayt (8 dosya)
+[ÖLÇÜM] Z2_Kodek | Parquet_snappy_Boyut: 66497222 bayt (8 dosya)
+[ÖLÇÜM] Z2_Kodek | Parquet_snappy_Yazma: 21.19 saniye (2988033 satır)
+[ÖLÇÜM] Z2_Kodek | Parquet_zstd_Boyut: 42757468 bayt (8 dosya)
+[ÖLÇÜM] Z2_Kodek | Parquet_zstd_Yazma: 12.53 saniye (2988033 satır)
+[ÖLÇÜM] Z2_Kodek | Parquet_gzip_Boyut: 42000417 bayt (8 dosya)
+[ÖLÇÜM] Z2_Kodek | Parquet_gzip_Yazma: 15.96 saniye (2988033 satır)
+[ÖLÇÜM] Z2_Ayni_Sorgu | JSON_1: 7.7006 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_snappy_1: 0.655 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_zstd_1: 0.5317 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_gzip_1: 0.404 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_snappy_2: 0.4728 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_zstd_2: 0.4626 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_gzip_2: 0.4295 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | JSON_2: 6.2512 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_zstd_3: 0.4527 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_gzip_3: 0.4028 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | JSON_3: 6.0432 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z2_Ayni_Sorgu | Parquet_snappy_3: 0.331 saniye (COUNT(*)=2988033, SUM(adet)=28124687)
+[ÖLÇÜM] Z4_Depo | Tarih_Bolumlu_Parquet_Dosya: 112 adet (Toplam 85680851 bayt, ort 765008 bayt/dosya)
+[ÖLÇÜM] Z3_Bolumleme | urun_id_EnBuyukPay: 26.14 yuzde (En yogun anahtar: 1)
+[ÖLÇÜM] Z3_Bolumleme | urun_id_MaxBolOrt_8Bolum: 3.27 kat (8 bolumde en dolu / ortalama)
+[ÖLÇÜM] Z3_Bolumleme | magaza_id_EnBuyukPay: 10.76 yuzde (En yogun anahtar: 19)
+[ÖLÇÜM] Z3_Bolumleme | magaza_id_MaxBolOrt_8Bolum: 2.0 kat (8 bolumde en dolu / ortalama)
+
+--- DELTA LAKE GEÇMİŞİ (DESCRIBE HISTORY) ---
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|1      |2026-11-18 19:43:51|WRITE    |
+|0      |2026-11-18 19:43:49|WRITE    |
++-------+-------------------+---------+
+
+[ÖLÇÜM] Z7_Delta | Surum_0_Satir: 2988033 satir (s3a://tablolar/satis-surum-deneyi/00a2231cf6284014a3c3038169b114a5)
+[ÖLÇÜM] Z7_Delta | Surum_1_Satir: 2988133 satir (100 ek satır, s3a://tablolar/satis-surum-deneyi/00a2231cf6284014a3c3038169b114a5)
+[ÖLÇÜM] Z5_Performans | SortMergeJoin_Ort_3Tekrar: 9.391 saniye (Broadcast kapali join)
+[ÖLÇÜM] Z5_Performans | BroadcastJoin_Ort_3Tekrar: 6.163 saniye (Broadcast acik join)
+
+--- TOPLU SORGU 1: KATEGORİ BAZLI CİRO VE İADE ORANI ---
++----------+---------------+-----------+----------+----------------+
+|kategori  |toplam_ciro    |satis_adedi|iade_adedi|iade_orani_yuzde|
++----------+---------------+-----------+----------+----------------+
+|giyim     |4.99882593291E9|2862215    |127706    |4.46            |
+|ev        |2.41651867709E9|1687900    |75083     |4.45            |
+|kozmetik  |1.57927742381E9|815041     |35747     |4.39            |
+|gıda      |1.28682976865E9|704501     |30922     |4.39            |
+|kırtasiye |9.340909127E8  |660950     |29239     |4.42            |
+|spor      |7.434162991E8  |486021     |21590     |4.44            |
+|elektronik|4.8091928354E8 |514183     |23222     |4.52            |
+|oyuncak   |3.9612145031E8 |336993     |15179     |4.5             |
++----------+---------------+-----------+----------+----------------+
+
+
+--- TOPLU SORGU 2: ŞEHİR VE GÜNLÜK SATIŞ PERFORMANSI ---
++---------+----------+--------------+------------+
+|sehir    |tarih     |gunluk_ciro   |islem_sayisi|
++---------+----------+--------------+------------+
+|Kocaeli  |2026-11-02|1.609128733E8 |33537       |
+|Adana    |2026-11-02|1.0863196198E8|22628       |
+|Eskişehir|2026-11-02|1.0727983322E8|22386       |
+|İzmir    |2026-11-02|1.0584363756E8|22120       |
+|Ankara   |2026-11-02|8.01999997E7  |16771       |
+|Antalya  |2026-11-02|7.99758096E7  |16776       |
+|Konya    |2026-11-02|5.331488286E7 |11176       |
+|İstanbul |2026-11-02|2.685755794E7 |5566        |
+|Bursa    |2026-11-02|2.672300496E7 |5596        |
+|Kocaeli  |2026-11-03|1.6003032496E8|33624       |
+|Adana    |2026-11-03|1.0738708248E8|22576       |
+|Eskişehir|2026-11-03|1.0627506901E8|22180       |
+|İzmir    |2026-11-03|1.0582088911E8|22374       |
+|Ankara   |2026-11-03|8.087983162E7 |16878       |
+|Antalya  |2026-11-03|7.984432464E7 |16723       |
++---------+----------+--------------+------------+
+only showing top 15 rows
+
+
+[TAMAMLANDI] Tum olcumler kanit/olcumler.csv ve kanit/explain-1.txt dosyalarina kaydedildi.
+Spark UI için 420 saniye bekleniyor (http://localhost:4040).

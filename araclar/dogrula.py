@@ -17,7 +17,7 @@ def dene(ad, f, zorunlu=True):
 
 
 def kafka_gidis_donus():
-    from confluent_kafka import Producer, Consumer
+    from confluent_kafka import Producer, Consumer, TopicPartition
     from confluent_kafka.admin import AdminClient, NewTopic
     konu = "kit-dogrulama"
     yonetici = AdminClient({"bootstrap.servers": KAFKA})
@@ -25,17 +25,24 @@ def kafka_gidis_donus():
         yonetici.create_topics([NewTopic(konu, num_partitions=1, replication_factor=1)])[konu].result(10)
     isaret = uuid.uuid4().hex
     p = Producer({"bootstrap.servers": KAFKA})
-    p.produce(konu, value=isaret.encode()); p.flush(10)
+    teslim = []
+    p.produce(konu, value=isaret.encode(), on_delivery=lambda hata, mesaj: teslim.append((hata, mesaj)))
+    if p.flush(10) or not teslim:
+        raise RuntimeError("Kafka 10 saniyede yazma onayı vermedi")
+    hata, mesaj = teslim[0]
+    if hata:
+        raise RuntimeError(str(hata))
     c = Consumer({"bootstrap.servers": KAFKA, "group.id": "dogrula-" + isaret,
-                  "auto.offset.reset": "earliest"})
-    c.subscribe([konu])
-    bitis = time.time() + 20
-    while time.time() < bitis:
-        m = c.poll(1.0)
-        if m is not None and not m.error() and m.value().decode() == isaret:
-            c.close()
-            return "yazılan mesaj geri okundu"
-    c.close()
+                  "enable.auto.commit": False})
+    try:
+        c.assign([TopicPartition(konu, mesaj.partition(), mesaj.offset())])
+        bitis = time.monotonic() + 20
+        while time.monotonic() < bitis:
+            m = c.poll(1.0)
+            if m is not None and not m.error() and m.value().decode() == isaret:
+                return "yazılan mesaj onaylanan ofsetten geri okundu"
+    finally:
+        c.close()
     raise RuntimeError("mesaj 20 saniyede geri okunamadı")
 
 

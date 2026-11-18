@@ -1,0 +1,152 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:28.231Z", "batchId": 0, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12651821862348178, "durationMs": {"addBatch": 5988, "commitOffsets": 81, "getBatch": 30, "latestOffset": 899, "queryPlanning": 747, "triggerExecution": 7903, "walCommit": 89}, "eventTime": {"avg": "2026-11-18T16:37:42.705Z", "max": "2026-11-18T16:37:42.705Z", "min": "2026-11-18T16:37:42.705Z", "watermark": "1970-01-01T00:00:00.000Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 1, "numRowsUpdated": 1, "allUpdatesTimeMs": 92, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 593, "memoryUsedBytes": 2184, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1032}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": null, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12651821862348178, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:36.174Z", "batchId": 1, "numInputRows": 1, "inputRowsPerSecond": 0.12589701624071511, "processedRowsPerSecond": 0.21226915729144555, "durationMs": {"addBatch": 4231, "commitOffsets": 138, "getBatch": 1, "latestOffset": 18, "queryPlanning": 223, "triggerExecution": 4711, "walCommit": 84}, "eventTime": {"avg": "2026-11-18T16:37:42.706Z", "max": "2026-11-18T16:37:42.706Z", "min": "2026-11-18T16:37:42.706Z", "watermark": "2026-11-18T16:36:42.705Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 2, "numRowsUpdated": 1, "allUpdatesTimeMs": 66, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 1039, "memoryUsedBytes": 3872, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 8, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1328}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.12589701624071511, "processedRowsPerSecond": 0.21226915729144555, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:40.887Z", "batchId": 2, "numInputRows": 6, "inputRowsPerSecond": 1.273074474856779, "processedRowsPerSecond": 2.2354694485842024, "durationMs": {"addBatch": 2300, "commitOffsets": 75, "getBatch": 2, "latestOffset": 15, "queryPlanning": 193, "triggerExecution": 2684, "walCommit": 85}, "eventTime": {"avg": "2026-11-18T16:37:43.705Z", "max": "2026-11-18T16:37:43.705Z", "min": "2026-11-18T16:37:43.705Z", "watermark": "2026-11-18T16:36:42.706Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 8, "numRowsUpdated": 6, "allUpdatesTimeMs": 50, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 561, "memoryUsedBytes": 5192, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 16, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 2504}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 3, "6": 2, "0": 1}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 3, "6": 2, "0": 1}}, "numInputRows": 6, "inputRowsPerSecond": 1.273074474856779, "processedRowsPerSecond": 2.2354694485842024, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-a6d6fc84-4ea4-4597-8314-4afb75746c8b;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 1568ms :: artifacts dl 76ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-a6d6fc84-4ea4-4597-8314-4afb75746c8b
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/29ms)
+16:38:07 ERROR Inbox: Ignoring error
+java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+16:38:07 WARN Executor: Issue communicating with driver in heartbeater
+org.apache.spark.SparkException: Exception thrown in awaitResult:
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:101) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:85) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMaster.registerBlockManager(BlockManagerMaster.scala:80) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManager.reregister(BlockManager.scala:642) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.reportHeartBeat(Executor.scala:1223) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.$anonfun$heartbeater$1(Executor.scala:295) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1928) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.Heartbeater$$anon$1.run(Heartbeater.scala:46) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539) [?:?]
+	at java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305) [?:?]
+	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+Caused by: java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	... 3 more
+16:38:27 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:38:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7943 milliseconds
+16:38:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5686 milliseconds
+16:38:51 ERROR Utils: Aborting task
+java.lang.IllegalStateException: Cannot call methods on a stopped SparkContext.
+This stopped SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+The currently active SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+	at org.apache.spark.SparkContext.assertNotStopped(SparkContext.scala:122) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.SparkContext.submitJob(SparkContext.scala:2537) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3(PythonRDD.scala:238) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3$adapted(PythonRDD.scala:231) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.Iterator$$anon$10.next(Iterator.scala:461) ~[scala-library-2.12.18.jar:?]
+	at scala.collection.Iterator$$anon$22.next(Iterator.scala:1095) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$2(PythonRDD.scala:252) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinallyAndFailureCallbacks(Utils.scala:1397) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1(PythonRDD.scala:275) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1$adapted(PythonRDD.scala:226) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:114) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:108) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.$anonfun$run$4(SocketAuthServer.scala:69) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.util.Try$.apply(Try.scala:213) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.run(SocketAuthServer.scala:69) [spark-core_2.12-3.5.3.jar:3.5.3]

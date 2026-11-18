@@ -1,76 +1,85 @@
-# -*- coding: utf-8 -*-
+"""Kafka satış olaylarını MongoDB'deki ciro ve stok görünümlerine işler."""
 import argparse
+import json
+import os
 import sys
-from pyspark.sql import SparkSession
-from pyspark.sql.functions import from_json, col, window, sum, count, round
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType, TimestampType
+from pathlib import Path
 
-sys.path.insert(0, "/kit/araclar")
-from ortak import SABLONLAR
+from pyspark.sql import SparkSession, functions as F
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
-a = ap.parse_args()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "araclar"))
+from ortak import KAFKA, SATIS_KONU
+from satis_deposu import SatisDeposu
 
-spark = (SparkSession.builder
-         .appName(f"akis-{a.sablon}")
-         .config("spark.sql.shuffle.partitions", "4")
-         .getOrCreate())
-spark.sparkContext.setLogLevel("WARN")
 
-# Gelen Kafka mesajları için şema
-sema = StructType([
-    StructField("olay_zamani", TimestampType(), True),
-    StructField("siparis_id", StringType(), True),
-    StructField("magaza_id", IntegerType(), True),
-    StructField("urun_id", IntegerType(), True),
-    StructField("adet", IntegerType(), True),
-    StructField("birim_fiyat", DoubleType(), True),
-    StructField("tur", StringType(), True),
-])
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sablon", required=True, choices=["satis"])
+    parser.add_argument("--konu", default=os.getenv("SATIS_KONU", SATIS_KONU))
+    parser.add_argument("--veritabani", default=os.getenv("SATIS_DB", "satis_servis_v2"))
+    parser.add_argument("--checkpoint", default=os.getenv("SATIS_CHECKPOINT"))
+    parser.add_argument("--watermark", default=os.getenv("SATIS_WATERMARK", "2 minutes"))
+    parser.add_argument("--tetikleme", default=os.getenv("SATIS_TETIKLEME", "5 seconds"))
+    args = parser.parse_args()
+    checkpoint = Path(args.checkpoint or f"/checkpoint/{args.veritabani}").resolve()
+    spark = (SparkSession.builder.appName("akis-satis")
+             .config("spark.sql.session.timeZone", "Europe/Istanbul")
+             .config("spark.sql.shuffle.partitions", "8").getOrCreate())
+    spark.sparkContext.setLogLevel("WARN")
 
-# Kafka'dan okuma (Z6)
-df = (spark.readStream
-      .format("kafka")
-      .option("kafka.bootstrap.servers", "kafka:29092")
-      .option("subscribe", SABLONLAR[a.sablon]["konu"])
-      .option("startingOffsets", "latest")
-      .load())
+    magazalar = spark.read.option("header", True).schema(
+        "magaza_id INT, sehir STRING, metrekare INT"
+    ).csv("s3a://ham/boyut/satis/magazalar.csv").select("magaza_id", "sehir")
+    stok = spark.read.option("header", True).schema(
+        "urun_id INT, baslangic_stok INT"
+    ).csv("s3a://ham/satis_baslangic_stok.csv")
+    urunler = {r.urun_id: r.baslangic_stok for r in stok.collect()}
+    if not urunler or None in urunler or None in urunler.values():
+        raise ValueError("Başlangıç stok dosyası eksik veya geçersiz")
 
-# JSON veriyi ayrıştırma
-parsed_df = df.selectExpr("CAST(value AS STRING)").select(from_json(col("value"), sema).alias("data")).select("data.*")
+    kafka = (spark.readStream.format("kafka")
+             .option("kafka.bootstrap.servers", KAFKA)
+             .option("subscribe", args.konu).option("startingOffsets", "earliest")
+             .option("failOnDataLoss", "true").load())
+    sema = ("olay_zamani TIMESTAMP, siparis_id STRING, magaza_id INT, urun_id INT, "
+            "adet INT, birim_fiyat DECIMAL(14,2), tur STRING")
+    olaylar = (kafka.select(F.from_json(F.col("value").cast("string"), sema).alias("olay"),
+                            "partition", "offset")
+               .select("olay.*", "partition", "offset")
+               .filter(F.col("olay_zamani").isNotNull() &
+                       (F.col("olay_zamani") <= F.current_timestamp() + F.expr("INTERVAL 30 SECONDS")) &
+                       (F.length(F.trim("siparis_id")) > 0) & (F.col("adet") > 0) &
+                       (F.col("birim_fiyat") > 0) &
+                       F.col("tur").isin("satis", "iade", "stok_girisi") &
+                       F.col("urun_id").isin(list(urunler)))
+               .join(F.broadcast(magazalar), "magaza_id")
+               .withWatermark("olay_zamani", args.watermark)
+               .dropDuplicatesWithinWatermark(["siparis_id"])
+               .select("siparis_id", "urun_id", "tur", "adet", "sehir", "partition", "offset",
+                       F.date_format("olay_zamani", "yyyy-MM-dd").alias("tarih"),
+                       (F.col("birim_fiyat") * 100 * F.col("adet")).cast("long").alias("kurus")))
+    depo = SatisDeposu(args.veritabani)
 
-# Şehir boyutunu ekle ve günlük satış sorgusunu oluştur (Z5, Z8)
-magazalar = (spark.read
-             .option("header", True)
-             .option("inferSchema", True)
-             .csv("s3a://ham/boyut/satis/magazalar.csv"))
+    def yaz(batch, batch_id):
+        kimlik = (checkpoint / "metadata").read_text(encoding="utf-8").splitlines()[0]
+        depo.hazirla(json.loads(kimlik)["id"], args.konu, args.watermark, urunler)
+        depo.yaz(batch.toLocalIterator(), batch_id)
 
-aggregated_df = (parsed_df
-                 .withWatermark("olay_zamani", "1 minute")
-                 .filter(col("tur") == "satis")
-                 .join(magazalar, "magaza_id")
-                 .groupBy(
-                     col("sehir"),
-                     window(col("olay_zamani"), "1 day").alias("gun")
-                 )
-                 .agg(
-                     round(sum(col("adet") * col("birim_fiyat")), 2).alias("gunluk_ciro"),
-                     count("siparis_id").alias("islem_sayisi")
-                 )
-                 .select(
-                     col("sehir"),
-                     col("gun.start").alias("tarih"),
-                     col("gunluk_ciro"),
-                     col("islem_sayisi")
-                 ))
+    query = (olaylar.writeStream.foreachBatch(yaz).outputMode("append")
+             .option("checkpointLocation", checkpoint.as_uri())
+             .trigger(processingTime=args.tetikleme).start())
+    son_batch = -1
+    try:
+        while not query.awaitTermination(2):
+            for ilerleme in query.recentProgress:
+                batch = ilerleme["batchId"]
+                if batch > son_batch and ilerleme["numInputRows"]:
+                    print("SPARK_PROGRESS " + json.dumps(ilerleme), flush=True)
+                    son_batch = batch
+    finally:
+        query.stop()
+        spark.stop()
 
-# Konsola şehir/günlük sorgu sonucunu yazdır
-query = (aggregated_df.writeStream
-         .outputMode("update")
-         .format("console")
-         .option("truncate", "false")
-         .trigger(processingTime="10 seconds")
-         .start())
 
-query.awaitTermination()
+if __name__ == "__main__":
+    main()

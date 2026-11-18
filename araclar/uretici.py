@@ -23,7 +23,7 @@ import argparse, json, math, random, sys, time, uuid, zlib
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, "/kit/araclar")
-from ortak import KAFKA, SABLONLAR, s3
+from ortak import KAFKA, SABLONLAR, s3, satis_konusu
 from grup import ORNEK_KOD, normalle, senaryo, tohum, veri_ayarlari
 
 
@@ -272,9 +272,22 @@ def akis(a, olay, anahtar, r):
     idempotent = a.acks == "all" and not a.idempotent_kapali         # idempotent üretici acks=all ister
     if a.acks != "all" and not a.idempotent_kapali:
         print(f"ℹ️  acks={a.acks} ile idempotent üretici çalışmaz; kapatıldı.")
-    p = Producer({"bootstrap.servers": KAFKA, "acks": a.acks, "enable.idempotence": idempotent,
-                  "linger.ms": 20, "compression.type": "lz4"})
     konu = a.konu or SABLONLAR[a.sablon]["konu"]
+    if a.sablon == "satis":
+        satis_konusu(konu)
+    p = Producer({"bootstrap.servers": KAFKA, "acks": a.acks, "enable.idempotence": idempotent,
+                  "linger.ms": 20, "compression.type": "lz4", "partitioner": "murmur2"})
+    oturum = uuid.uuid4().hex
+    onay, hata = 0, 0
+
+    def teslim(sonuc, mesaj):
+        nonlocal onay, hata
+        if sonuc:
+            hata += 1
+            if hata <= 5:
+                print(f"Kafka teslim hatası: {sonuc}", file=sys.stderr, flush=True)
+        else:
+            onay += 1
     gec_en_fazla = a.gec_en_fazla_dk * 60
     print(f"→ Kafka '{konu}' · acks={a.acks} · idempotent={'açık' if idempotent else 'kapalı'}")
     print(f"→ Kafka '{konu}' konusuna saniyede ~{a.hiz} olay · geç oranı {a.gec_orani} "
@@ -289,12 +302,14 @@ def akis(a, olay, anahtar, r):
                 o = olay(an)
                 if o is None:                       # o an bu kaynaktan olay yok (ör. susan sensör)
                     continue
+                if a.sablon == "satis":
+                    o["siparis_id"] = f"{oturum}-{o['siparis_id']}"
                 o = {"olay_zamani": zaman_damgasi(an), **kirlet(o, r, a.kirli_orani)}
                 deger = json.dumps(o, ensure_ascii=False).encode("utf-8")
                 anah = str(o.get(anahtar, "")).encode("utf-8")
-                p.produce(konu, key=anah, value=deger)
+                p.produce(konu, key=anah, value=deger, on_delivery=teslim)
                 if r.random() < a.tekrar_orani:                 # aynı olay ikinci kez
-                    p.produce(konu, key=anah, value=deger)
+                    p.produce(konu, key=anah, value=deger, on_delivery=teslim)
                 gonderilen += 1
             p.poll(0)
             saniye += 1                                     # her tur bir saniyelik olay
@@ -305,8 +320,20 @@ def akis(a, olay, anahtar, r):
                 print(f"  {gonderilen:,} olay gönderildi".replace(",", "."))
     except KeyboardInterrupt:
         pass
-    p.flush(10)
-    print(f"✓ toplam {gonderilen:,} olay".replace(",", "."))
+    bekleyen = p.flush(10)
+    print(f"Üretilen: {gonderilen}, Kafka onayı (tekrar dahil): {onay}, hata: {hata}, bekleyen: {bekleyen}")
+    if hata or bekleyen:
+        raise SystemExit(1)
+
+
+def boyutlari_yaz(istemci, a, olay):
+    if a.sablon == "satis":
+        stok = "urun_id,baslangic_stok\n" + "".join(f"{u},{m}\n" for u, m in baslangic_stok(a.grup).items())
+        istemci.put_object(Bucket="ham", Key="satis_baslangic_stok.csv", Body=stok.encode("utf-8"))
+        print("  s3://ham/satis_baslangic_stok.csv  (500 ürünün başlangıç stoğu)")
+    for ad, satir in olay.boyutlar.items():
+        istemci.put_object(Bucket="ham", Key=f"boyut/{a.sablon}/{ad}", Body=("\n".join(satir) + "\n").encode("utf-8"))
+        print(f"  s3://ham/boyut/{a.sablon}/{ad}  ({len(satir) - 1} satır · boyut tablosu)")
 
 
 def toplu(a, olay, r):
@@ -327,24 +354,18 @@ def toplu(a, olay, r):
         for k in range(0, len(eski), 1000):
             istemci.delete_objects(Bucket="ham", Delete={"Objects": [{"Key": x} for x in eski[k:k + 1000]]})
         print(f"  s3://ham/{a.sablon}/ altındaki eski {len(eski)} dosya silindi (üstüne eklemek için: --ekle)")
-    if a.sablon == "satis":                                             # şablon 2: başlangıç stoğu
-        stok = "urun_id,baslangic_stok\n" + "".join(f"{u},{m}\n" for u, m in baslangic_stok(a.grup).items())
-        istemci.put_object(Bucket="ham", Key="satis_baslangic_stok.csv", Body=stok.encode("utf-8"))
-        print("  s3://ham/satis_baslangic_stok.csv  (500 ürünün başlangıç stoğu)")
-    for ad, satir in olay.boyutlar.items():                            # küçük boyut tabloları (join için)
-        istemci.put_object(Bucket="ham", Key=f"boyut/{a.sablon}/{ad}", Body=("\n".join(satir) + "\n").encode("utf-8"))
-        print(f"  s3://ham/boyut/{a.sablon}/{ad}  ({len(satir) - 1} satır · boyut tablosu)")
+    boyutlari_yaz(istemci, a, olay)
     for gun, adet in zip(gunler, adetler):
         satirlar = []
         while len(satirlar) < adet:
             tr_saat = r.choices(range(24), saat_ag)[0]                  # Türkiye saati
-            an = gun + timedelta(hours=(tr_saat - 3) % 24, seconds=r.uniform(0, 3600))
+            an = gun + timedelta(hours=tr_saat - 3, seconds=r.uniform(0, 3600))
             o = olay(an)
             if o is None:
                 continue
             o = {"olay_zamani": zaman_damgasi(an), **kirlet(o, r, a.kirli_orani)}
             satirlar.append(json.dumps(o, ensure_ascii=False))
-            if r.random() < a.tekrar_orani:                             # aynı olay ikinci kez
+            if len(satirlar) < adet and r.random() < a.tekrar_orani:    # aynı olay ikinci kez
                 satirlar.append(satirlar[-1])
                 tekrar += 1
         anahtar = f"{a.sablon}/tarih={gun:%Y-%m-%d}/parca-{uuid.uuid4().hex[:8]}.jsonl"
@@ -361,6 +382,7 @@ if __name__ == "__main__":
     ap.add_argument("--sure", type=int, default=0, help="akış: kaç saniye sürsün (0 = Ctrl+C'ye kadar)")
     ap.add_argument("--konu", default=None, help="akış: Kafka konusu (varsayılan şablona göre)")
     ap.add_argument("--toplu", type=int, default=0, help="toplu: S3'e yazılacak olay sayısı")
+    ap.add_argument("--boyutlar", action="store_true", help="ham olaylara dokunmadan boyut dosyalarını ve satış konusunu hazırla")
     ap.add_argument("--gun", type=int, default=7, help="toplu: kaç günlük geçmiş (varsayılan 7)")
     ap.add_argument("--grup", default=None, help="grup kodu: üyelerin en küçük öğrenci numarası (verinizi belirler)")
     ap.add_argument("--gec-orani", type=float, default=None, help="geç olay oranı (varsayılan: senaryo kartınızdaki)")
@@ -380,7 +402,11 @@ if __name__ == "__main__":
     a.gec_en_fazla_dk = sen["gec_en_fazla_dk"] if a.gec_en_fazla_dk is None else a.gec_en_fazla_dk
     r = random.Random(tohum(a.grup) if a.tohum is None else a.tohum)
     olay = uretec(a.sablon, r, a.grup)
-    if a.toplu:
+    if a.boyutlar:
+        boyutlari_yaz(s3(), a, olay)
+        if a.sablon == "satis":
+            satis_konusu(a.konu or SABLONLAR[a.sablon]["konu"])
+    elif a.toplu:
         toplu(a, olay, r)
     else:
         akis(a, olay, SABLONLAR[a.sablon]["anahtar"], r)

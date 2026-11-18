@@ -1,0 +1,559 @@
+2026-11-18T16:37:21.796164+00:00 $ docker compose --profile servis up -d --wait araclar spark mongo
+ Container bsm461-s3 Running
+ Container bsm461-araclar Running
+ Container bsm461-mongo Running
+ Container bsm461-spark Running
+ Container bsm461-kafka Running
+ Container bsm461-s3 Waiting
+ Container bsm461-kafka Waiting
+ Container bsm461-kafka Healthy
+ Container bsm461-s3 Healthy
+ Container bsm461-spark Waiting
+ Container bsm461-kafka Waiting
+ Container bsm461-s3 Waiting
+ Container bsm461-araclar Waiting
+ Container bsm461-mongo Waiting
+ Container bsm461-kafka Healthy
+ Container bsm461-araclar Healthy
+ Container bsm461-spark Healthy
+ Container bsm461-mongo Healthy
+ Container bsm461-s3 Healthy
+
+2026-11-18T16:37:25.290979+00:00 $ docker compose --profile servis run --rm --no-deps s3-kur
+kova zaten var:   ham
+kova zaten var:   islenmis
+kova zaten var:   tablolar
+ Container bsm461-s3-kur-run-f3393f1d1a46 Creating
+ Container bsm461-s3-kur-run-f3393f1d1a46 Created
+
+2026-11-18T16:37:27.026342+00:00 $ docker compose --profile servis exec -T araclar python araclar/uretici.py --sablon satis --grup G231210089 --boyutlar
+  s3://ham/satis_baslangic_stok.csv  (500 ürünün başlangıç stoğu)
+  s3://ham/boyut/satis/urunler.csv  (500 satır · boyut tablosu)
+  s3://ham/boyut/satis/magazalar.csv  (20 satır · boyut tablosu)
+
+2026-11-18T16:37:28.967949+00:00 $ docker info --format {"cpu":{{.NCPU}},"bellek_bayt":{{.MemTotal}},"surum":{{json .ServerVersion}}}
+{"cpu":8,"bellek_bayt":8225140736,"surum":"29.9.3"}
+
+2026-11-18T16:37:32.755629+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim bolum --konu bolum-20261118-193720-24a1b --db kullanilmiyor --an 2026-11-18T16:37:28.967949+00:00 --watermark 2 --gec 5 --adet 4000 --hiz 50
+{"urun_id": {"bolumler": [722, 288, 147, 421, 199, 138, 485, 1600], "en_yogun_ortalamaya_oran": 3.2}, "siparis_id": {"bolumler": [515, 487, 507, 492, 501, 479, 511, 508], "en_yogun_ortalamaya_oran": 1.03}}
+%4|1795019850.138|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+
+2026-11-18T16:37:33.893900+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim hazirla --konu deney-20261118-193720-24a1b-0 --db deney_20261118_193720_24a1b_0 --an 2026-11-18T16:37:32.758103+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+
+2026-11-18T16:37:42.705864+00:00 $ docker compose --profile servis run -d --no-deps --name deney-20261118-193720-24a1b-0 -e SATIS_DB=deney_20261118_193720_24a1b_0 -e SATIS_KONU=deney-20261118-193720-24a1b-0 -e SATIS_WATERMARK=1 minutes satis-akis
+567a2538562d077151bcede9fb7a5903dfba018e2e8070194e18c260243c0805
+ Container deney-20261118-193720-24a1b-0 Creating
+ Container deney-20261118-193720-24a1b-0 Created
+
+2026-11-18T16:38:51.372032+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim su-isareti --konu deney-20261118-193720-24a1b-0 --db deney_20261118_193720_24a1b_0 --an 2026-11-18T16:37:42.705864+00:00 --watermark 1 --gec 5 --adet 200 --hiz 50
+{"gonderilen": 200, "alinan": 193, "gec_gonderilen": 10, "gec_atilan": 7, "toplam_kayip": 7, "olay_saniye": 50, "watermark_dakika": 1, "gec_orani_yuzde": 5, "olaydan_mongo_p99_s": 9.697, "olaydan_mongo_en_yavas_s": 9.717}
+
+2026-11-18T16:38:53.356760+00:00 $ docker stop deney-20261118-193720-24a1b-0
+deney-20261118-193720-24a1b-0
+
+2026-11-18T16:38:53.590419+00:00 $ docker logs deney-20261118-193720-24a1b-0
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:28.231Z", "batchId": 0, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12651821862348178, "durationMs": {"addBatch": 5988, "commitOffsets": 81, "getBatch": 30, "latestOffset": 899, "queryPlanning": 747, "triggerExecution": 7903, "walCommit": 89}, "eventTime": {"avg": "2026-11-18T16:37:42.705Z", "max": "2026-11-18T16:37:42.705Z", "min": "2026-11-18T16:37:42.705Z", "watermark": "1970-01-01T00:00:00.000Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 1, "numRowsUpdated": 1, "allUpdatesTimeMs": 92, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 593, "memoryUsedBytes": 2184, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1032}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": null, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12651821862348178, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:36.174Z", "batchId": 1, "numInputRows": 1, "inputRowsPerSecond": 0.12589701624071511, "processedRowsPerSecond": 0.21226915729144555, "durationMs": {"addBatch": 4231, "commitOffsets": 138, "getBatch": 1, "latestOffset": 18, "queryPlanning": 223, "triggerExecution": 4711, "walCommit": 84}, "eventTime": {"avg": "2026-11-18T16:37:42.706Z", "max": "2026-11-18T16:37:42.706Z", "min": "2026-11-18T16:37:42.706Z", "watermark": "2026-11-18T16:36:42.705Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 2, "numRowsUpdated": 1, "allUpdatesTimeMs": 66, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 1039, "memoryUsedBytes": 3872, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 8, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1328}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": {"deney-20261118-193720-24a1b-0": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.12589701624071511, "processedRowsPerSecond": 0.21226915729144555, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "af864518-7e0b-464d-bda2-075002c77a15", "runId": "301fc28f-256c-4316-9bd8-fcafe008ade4", "name": null, "timestamp": "2026-11-18T16:38:40.887Z", "batchId": 2, "numInputRows": 6, "inputRowsPerSecond": 1.273074474856779, "processedRowsPerSecond": 2.2354694485842024, "durationMs": {"addBatch": 2300, "commitOffsets": 75, "getBatch": 2, "latestOffset": 15, "queryPlanning": 193, "triggerExecution": 2684, "walCommit": 85}, "eventTime": {"avg": "2026-11-18T16:37:43.705Z", "max": "2026-11-18T16:37:43.705Z", "min": "2026-11-18T16:37:43.705Z", "watermark": "2026-11-18T16:36:42.706Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 8, "numRowsUpdated": 6, "allUpdatesTimeMs": 50, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 561, "memoryUsedBytes": 5192, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 16, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 2504}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-0]]", "startOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 3, "6": 2, "0": 1}}, "latestOffset": {"deney-20261118-193720-24a1b-0": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 3, "6": 2, "0": 1}}, "numInputRows": 6, "inputRowsPerSecond": 1.273074474856779, "processedRowsPerSecond": 2.2354694485842024, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-a6d6fc84-4ea4-4597-8314-4afb75746c8b;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 1568ms :: artifacts dl 76ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-a6d6fc84-4ea4-4597-8314-4afb75746c8b
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/29ms)
+16:38:07 ERROR Inbox: Ignoring error
+java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+16:38:07 WARN Executor: Issue communicating with driver in heartbeater
+org.apache.spark.SparkException: Exception thrown in awaitResult:
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:101) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:85) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMaster.registerBlockManager(BlockManagerMaster.scala:80) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManager.reregister(BlockManager.scala:642) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.reportHeartBeat(Executor.scala:1223) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.$anonfun$heartbeater$1(Executor.scala:295) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1928) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.Heartbeater$$anon$1.run(Heartbeater.scala:46) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539) [?:?]
+	at java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305) [?:?]
+	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+Caused by: java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	... 3 more
+16:38:27 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:38:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7943 milliseconds
+16:38:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5686 milliseconds
+16:38:51 ERROR Utils: Aborting task
+java.lang.IllegalStateException: Cannot call methods on a stopped SparkContext.
+This stopped SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+The currently active SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+	at org.apache.spark.SparkContext.assertNotStopped(SparkContext.scala:122) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.SparkContext.submitJob(SparkContext.scala:2537) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3(PythonRDD.scala:238) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3$adapted(PythonRDD.scala:231) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.Iterator$$anon$10.next(Iterator.scala:461) ~[scala-library-2.12.18.jar:?]
+	at scala.collection.Iterator$$anon$22.next(Iterator.scala:1095) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$2(PythonRDD.scala:252) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinallyAndFailureCallbacks(Utils.scala:1397) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1(PythonRDD.scala:275) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1$adapted(PythonRDD.scala:226) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:114) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:108) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.$anonfun$run$4(SocketAuthServer.scala:69) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.util.Try$.apply(Try.scala:213) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.run(SocketAuthServer.scala:69) [spark-core_2.12-3.5.3.jar:3.5.3]
+
+2026-11-18T16:38:53.862827+00:00 $ docker rm deney-20261118-193720-24a1b-0
+deney-20261118-193720-24a1b-0
+
+2026-11-18T16:38:55.533866+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim hazirla --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:38:53.865800+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+
+2026-11-18T16:38:57.680243+00:00 $ docker compose --profile servis run -d --no-deps --name deney-20261118-193720-24a1b-1 -e SATIS_DB=deney_20261118_193720_24a1b_1 -e SATIS_KONU=deney-20261118-193720-24a1b-1 -e SATIS_WATERMARK=2 minutes satis-akis
+a6bbff70461f654c0fde9a402bd25b66c3351a6cfdaa622a36de7643ef86827f
+ Container deney-20261118-193720-24a1b-1 Creating
+ Container deney-20261118-193720-24a1b-1 Created
+
+2026-11-18T16:40:49.939278+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim su-isareti --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:38:57.680243+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"gonderilen": 200, "alinan": 199, "gec_gonderilen": 10, "gec_atilan": 1, "toplam_kayip": 1, "olay_saniye": 50, "watermark_dakika": 2, "gec_orani_yuzde": 5, "olaydan_mongo_p99_s": 9.218, "olaydan_mongo_en_yavas_s": 9.238}
+
+2026-11-18T16:41:08.522899+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim kural --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:40:49.939278+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"stok_baslangic": 150, "stok_son": 25, "ayni_satis_kafka_kopyasi": 2, "ayni_satis_defter_kaydi": 1, "olaydan_mongodb_saniye": [6.786, 4.734, 5.322], "mongo_p99_ms": {"sehir": 1.974, "kritik": 2.764}, "sorgu_tekrari": 200}
+
+2026-11-18T16:41:10.390024+00:00 $ docker stop deney-20261118-193720-24a1b-1
+deney-20261118-193720-24a1b-1
+
+2026-11-18T16:41:12.429822+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim biriktir --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:41:10.390597+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"spark_dururken_kafka_onayi": 1}
+
+2026-11-18T16:41:13.255390+00:00 $ docker start deney-20261118-193720-24a1b-1
+deney-20261118-193720-24a1b-1
+
+2026-11-18T16:42:02.791185+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim dogrula --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:41:13.255932+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"olay": "yeniden-baslat", "defter_kaydi": 1, "stok_ve_ciro_defterle_uyumlu": true, "checkpoint_id": "caab51af-eeec-4621-a1e9-889053efb985"}
+
+2026-11-18T16:42:08.618776+00:00 $ docker compose --profile servis stop kafka
+ Container bsm461-kafka Stopping
+ Container bsm461-kafka Stopped
+
+2026-11-18T16:42:17.752587+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim kesinti --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:42:08.618776+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"kafka_onayi": 0, "teslim_hatasi": ["KafkaError{code=_MSG_TIMED_OUT,val=-192,str=\"Local: Message timed out\"}"]}
+%3|1795020137.661|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Failed to resolve 'kafka:29092': Temporary failure in name resolution (after 8007ms in state CONNECT)
+
+2026-11-18T16:42:47.990673+00:00 $ docker compose --profile servis up -d --wait kafka
+ Container bsm461-kafka Starting
+ Container bsm461-kafka Started
+ Container bsm461-kafka Waiting
+ Container bsm461-kafka Healthy
+
+2026-11-18T16:42:53.610108+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim toparlandi --konu deney-20261118-193720-24a1b-1 --db deney_20261118_193720_24a1b_1 --an 2026-11-18T16:42:47.991782+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+{"olay": "toparlandi", "defter_kaydi": 1, "stok_ve_ciro_defterle_uyumlu": true, "checkpoint_id": "caab51af-eeec-4621-a1e9-889053efb985"}
+%4|1795020169.016|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+
+2026-11-18T16:42:58.541482+00:00 $ docker stop deney-20261118-193720-24a1b-1
+deney-20261118-193720-24a1b-1
+
+2026-11-18T16:42:58.801434+00:00 $ docker logs deney-20261118-193720-24a1b-1
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:40:15.661Z", "batchId": 0, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.06927606511950121, "durationMs": {"addBatch": 9513, "commitOffsets": 74, "getBatch": 74, "latestOffset": 2842, "queryPlanning": 1531, "triggerExecution": 14434, "walCommit": 281}, "eventTime": {"avg": "2026-11-18T16:38:57.680Z", "max": "2026-11-18T16:38:57.680Z", "min": "2026-11-18T16:38:57.680Z", "watermark": "1970-01-01T00:00:00.000Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 1, "numRowsUpdated": 1, "allUpdatesTimeMs": 134, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 800, "memoryUsedBytes": 2184, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1032}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": null, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.06927606511950121, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:40:35.000Z", "batchId": 2, "numInputRows": 1, "inputRowsPerSecond": 0.2997601918465228, "processedRowsPerSecond": 0.350140056022409, "durationMs": {"addBatch": 2494, "commitOffsets": 108, "getBatch": 1, "latestOffset": 13, "queryPlanning": 159, "triggerExecution": 2855, "walCommit": 71}, "eventTime": {"avg": "2026-11-18T16:38:57.681Z", "max": "2026-11-18T16:38:57.681Z", "min": "2026-11-18T16:38:57.681Z", "watermark": "2026-11-18T16:36:57.680Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 2, "numRowsUpdated": 1, "allUpdatesTimeMs": 20, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 578, "memoryUsedBytes": 3984, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 16, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1328}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.2997601918465228, "processedRowsPerSecond": 0.350140056022409, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:40:40.001Z", "batchId": 3, "numInputRows": 110, "inputRowsPerSecond": 21.995600879824035, "processedRowsPerSecond": 19.113814074717638, "durationMs": {"addBatch": 5293, "commitOffsets": 156, "getBatch": 2, "latestOffset": 10, "queryPlanning": 229, "triggerExecution": 5755, "walCommit": 57}, "eventTime": {"avg": "2026-11-18T16:38:56.361Z", "max": "2026-11-18T16:38:58.680Z", "min": "2026-11-18T16:37:47.680Z", "watermark": "2026-11-18T16:36:57.681Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 112, "numRowsUpdated": 110, "allUpdatesTimeMs": 228, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 467, "memoryUsedBytes": 26032, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 24, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 23344}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 14, "5": 18, "4": 9, "7": 12, "1": 8, "3": 12, "6": 20, "0": 19}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 14, "5": 18, "4": 9, "7": 12, "1": 8, "3": 12, "6": 20, "0": 19}}, "numInputRows": 110, "inputRowsPerSecond": 21.995600879824035, "processedRowsPerSecond": 19.113814074717638, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:40:45.760Z", "batchId": 4, "numInputRows": 107, "inputRowsPerSecond": 18.579614516409098, "processedRowsPerSecond": 30.183356840620593, "durationMs": {"addBatch": 2989, "commitOffsets": 122, "getBatch": 1, "latestOffset": 27, "queryPlanning": 230, "triggerExecution": 3545, "walCommit": 150}, "eventTime": {"avg": "2026-11-18T16:38:54.119Z", "max": "2026-11-18T16:38:59.680Z", "min": "2026-11-18T16:36:57.680Z", "watermark": "2026-11-18T16:36:58.680Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 218, "numRowsUpdated": 106, "allUpdatesTimeMs": 178, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 528, "memoryUsedBytes": 51760, "numRowsDroppedByWatermark": 1, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 32, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 44656}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 14, "5": 18, "4": 9, "7": 12, "1": 8, "3": 12, "6": 20, "0": 19}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "numInputRows": 107, "inputRowsPerSecond": 18.579614516409098, "processedRowsPerSecond": 30.183356840620593, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:40:55.000Z", "batchId": 6, "numInputRows": 2, "inputRowsPerSecond": 0.40008001600320064, "processedRowsPerSecond": 0.7471049682480388, "durationMs": {"addBatch": 2469, "commitOffsets": 86, "getBatch": 1, "latestOffset": 8, "queryPlanning": 60, "triggerExecution": 2677, "walCommit": 49}, "eventTime": {"avg": "2026-11-18T16:40:50.937Z", "max": "2026-11-18T16:40:50.937Z", "min": "2026-11-18T16:40:50.937Z", "watermark": "2026-11-18T16:36:59.680Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 219, "numRowsUpdated": 1, "allUpdatesTimeMs": 16, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 782, "memoryUsedBytes": 60136, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 48, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 1, "stateOnCurrentVersionSizeBytes": 46760}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "numInputRows": 2, "inputRowsPerSecond": 0.40008001600320064, "processedRowsPerSecond": 0.7471049682480388, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:41:00.001Z", "batchId": 7, "numInputRows": 1, "inputRowsPerSecond": 0.1999600079984003, "processedRowsPerSecond": 0.39588281868566905, "durationMs": {"addBatch": 2190, "commitOffsets": 77, "getBatch": 4, "latestOffset": 22, "queryPlanning": 143, "triggerExecution": 2526, "walCommit": 81}, "eventTime": {"avg": "2026-11-18T16:40:57.728Z", "max": "2026-11-18T16:40:57.728Z", "min": "2026-11-18T16:40:57.728Z", "watermark": "2026-11-18T16:38:50.937Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 220, "numRowsUpdated": 1, "allUpdatesTimeMs": 22, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 560, "memoryUsedBytes": 60352, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 56, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 46944}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 32}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 32}}, "numInputRows": 1, "inputRowsPerSecond": 0.1999600079984003, "processedRowsPerSecond": 0.39588281868566905, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "2a78af97-0a7a-4049-957a-7685453d7e12", "name": null, "timestamp": "2026-11-18T16:41:05.000Z", "batchId": 8, "numInputRows": 1, "inputRowsPerSecond": 0.20004000800160032, "processedRowsPerSecond": 0.3629764065335753, "durationMs": {"addBatch": 2514, "commitOffsets": 49, "getBatch": 0, "latestOffset": 13, "queryPlanning": 97, "triggerExecution": 2755, "walCommit": 76}, "eventTime": {"avg": "2026-11-18T16:41:02.463Z", "max": "2026-11-18T16:41:02.463Z", "min": "2026-11-18T16:41:02.463Z", "watermark": "2026-11-18T16:38:57.728Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 221, "numRowsUpdated": 1, "allUpdatesTimeMs": 12, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 532, "memoryUsedBytes": 60568, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 64, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 47128}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 32}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 34, "0": 32}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 34, "0": 32}}, "numInputRows": 1, "inputRowsPerSecond": 0.20004000800160032, "processedRowsPerSecond": 0.3629764065335753, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "caab51af-eeec-4621-a1e9-889053efb985", "runId": "9a0ff213-7124-4be3-8de4-5fecfbf56f4a", "name": null, "timestamp": "2026-11-18T16:41:55.018Z", "batchId": 9, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.1314751511964239, "durationMs": {"addBatch": 5020, "commitOffsets": 85, "getBatch": 6, "latestOffset": 1198, "queryPlanning": 973, "triggerExecution": 7605, "walCommit": 189}, "eventTime": {"avg": "2026-11-18T16:41:10.390Z", "max": "2026-11-18T16:41:10.390Z", "min": "2026-11-18T16:41:10.390Z", "watermark": "2026-11-18T16:39:02.463Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 222, "numRowsUpdated": 1, "allUpdatesTimeMs": 90, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 558, "memoryUsedBytes": 58744, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 8, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 47320}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-1]]", "startOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 34, "0": 32}}, "endOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 24, "3": 26, "6": 34, "0": 32}}, "latestOffset": {"deney-20261118-193720-24a1b-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 24, "3": 26, "6": 34, "0": 32}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.1314751511964239, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-2d2f2f42-8440-432f-8030-79edf614c946;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 2035ms :: artifacts dl 140ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-2d2f2f42-8440-432f-8030-79edf614c946
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/50ms)
+16:39:32 ERROR Inbox: Ignoring error
+java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+16:39:32 WARN Executor: Issue communicating with driver in heartbeater
+org.apache.spark.SparkException: Exception thrown in awaitResult:
+	at org.apache.spark.util.SparkThreadUtils$.awaitResult(SparkThreadUtils.scala:56) ~[spark-common-utils_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.util.ThreadUtils$.awaitResult(ThreadUtils.scala:310) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcTimeout.awaitResult(RpcTimeout.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:101) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.RpcEndpointRef.askSync(RpcEndpointRef.scala:85) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMaster.registerBlockManager(BlockManagerMaster.scala:80) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManager.reregister(BlockManager.scala:642) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.reportHeartBeat(Executor.scala:1223) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.executor.Executor.$anonfun$heartbeater$1(Executor.scala:295) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.logUncaughtExceptions(Utils.scala:1928) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.Heartbeater$$anon$1.run(Heartbeater.scala:46) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539) [?:?]
+	at java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305) [?:?]
+	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136) [?:?]
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635) [?:?]
+	at java.lang.Thread.run(Thread.java:840) [?:?]
+Caused by: java.lang.NullPointerException: Cannot invoke "org.apache.spark.storage.BlockManagerId.executorId()" because "idWithoutTopologyInfo" is null
+	at org.apache.spark.storage.BlockManagerMasterEndpoint.org$apache$spark$storage$BlockManagerMasterEndpoint$$register(BlockManagerMasterEndpoint.scala:677) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.storage.BlockManagerMasterEndpoint$$anonfun$receiveAndReply$1.applyOrElse(BlockManagerMasterEndpoint.scala:133) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.$anonfun$process$1(Inbox.scala:103) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.safelyCall(Inbox.scala:213) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.Inbox.process(Inbox.scala:100) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop.org$apache$spark$rpc$netty$MessageLoop$$receiveLoop(MessageLoop.scala:75) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.rpc.netty.MessageLoop$$anon$1.run(MessageLoop.scala:41) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	... 3 more
+16:40:14 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:40:31 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 16003 milliseconds
+16:40:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5758 milliseconds
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-dc371a14-25ae-41b4-8e83-cf7941a94d64;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 1377ms :: artifacts dl 80ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-dc371a14-25ae-41b4-8e83-cf7941a94d64
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/31ms)
+16:41:54 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:42:00 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:01 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:01 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:01 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:01 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:02 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:02 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:02 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+16:42:02 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7636 milliseconds
+16:42:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 34824 milliseconds
+
+2026-11-18T16:42:59.197622+00:00 $ docker rm deney-20261118-193720-24a1b-1
+deney-20261118-193720-24a1b-1
+
+2026-11-18T16:43:01.073210+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim hazirla --konu deney-20261118-193720-24a1b-2 --db deney_20261118_193720_24a1b_2 --an 2026-11-18T16:42:59.200242+00:00 --watermark 2 --gec 5 --adet 200 --hiz 50
+
+2026-11-18T16:43:04.101817+00:00 $ docker compose --profile servis run -d --no-deps --name deney-20261118-193720-24a1b-2 -e SATIS_DB=deney_20261118_193720_24a1b_2 -e SATIS_KONU=deney-20261118-193720-24a1b-2 -e SATIS_WATERMARK=2 minutes satis-akis
+9a72c3c2b98c99559099cd4056ae2049ff967f98312fcf7875d7dce37623a8ba
+ Container deney-20261118-193720-24a1b-2 Creating
+ Container deney-20261118-193720-24a1b-2 Created
+
+2026-11-18T16:44:36.252452+00:00 $ docker compose --profile servis exec -T araclar python araclar/akis_deneyi.py --adim su-isareti --konu deney-20261118-193720-24a1b-2 --db deney_20261118_193720_24a1b_2 --an 2026-11-18T16:43:04.101817+00:00 --watermark 2 --gec 15 --adet 200 --hiz 50
+{"gonderilen": 200, "alinan": 199, "gec_gonderilen": 30, "gec_atilan": 1, "toplam_kayip": 1, "olay_saniye": 50, "watermark_dakika": 2, "gec_orani_yuzde": 15, "olaydan_mongo_p99_s": 10.725, "olaydan_mongo_en_yavas_s": 10.745}
+
+2026-11-18T16:44:39.245196+00:00 $ docker stop deney-20261118-193720-24a1b-2
+deney-20261118-193720-24a1b-2
+
+2026-11-18T16:44:39.495666+00:00 $ docker logs deney-20261118-193720-24a1b-2
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "10c1696f-32f7-45a4-b8d7-88c9f4041f1c", "runId": "8c6b5a1b-ee28-478c-bf32-88f52ee341a4", "name": null, "timestamp": "2026-11-18T16:44:07.509Z", "batchId": 0, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.10075566750629722, "durationMs": {"addBatch": 5924, "commitOffsets": 125, "getBatch": 306, "latestOffset": 2450, "queryPlanning": 935, "triggerExecution": 9923, "walCommit": 118}, "eventTime": {"avg": "2026-11-18T16:43:04.101Z", "max": "2026-11-18T16:43:04.101Z", "min": "2026-11-18T16:43:04.101Z", "watermark": "1970-01-01T00:00:00.000Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 1, "numRowsUpdated": 1, "allUpdatesTimeMs": 79, "numRowsRemoved": 0, "allRemovalsTimeMs": 1, "commitTimeMs": 818, "memoryUsedBytes": 2184, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1032}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-2]]", "startOffset": null, "endOffset": {"deney-20261118-193720-24a1b-2": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-2": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.10075566750629722, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "10c1696f-32f7-45a4-b8d7-88c9f4041f1c", "runId": "8c6b5a1b-ee28-478c-bf32-88f52ee341a4", "name": null, "timestamp": "2026-11-18T16:44:17.486Z", "batchId": 1, "numInputRows": 1, "inputRowsPerSecond": 0.10023053021950486, "processedRowsPerSecond": 0.2701972439881113, "durationMs": {"addBatch": 3265, "commitOffsets": 79, "getBatch": 3, "latestOffset": 19, "queryPlanning": 215, "triggerExecution": 3701, "walCommit": 104}, "eventTime": {"avg": "2026-11-18T16:43:04.102Z", "max": "2026-11-18T16:43:04.102Z", "min": "2026-11-18T16:43:04.102Z", "watermark": "2026-11-18T16:41:04.101Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 2, "numRowsUpdated": 1, "allUpdatesTimeMs": 23, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 1080, "memoryUsedBytes": 3872, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 8, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1328}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-2]]", "startOffset": {"deney-20261118-193720-24a1b-2": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.10023053021950486, "processedRowsPerSecond": 0.2701972439881113, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "10c1696f-32f7-45a4-b8d7-88c9f4041f1c", "runId": "8c6b5a1b-ee28-478c-bf32-88f52ee341a4", "name": null, "timestamp": "2026-11-18T16:44:21.189Z", "batchId": 2, "numInputRows": 4, "inputRowsPerSecond": 1.080205238995409, "processedRowsPerSecond": 1.0540184453227932, "durationMs": {"addBatch": 3381, "commitOffsets": 112, "getBatch": 1, "latestOffset": 16, "queryPlanning": 194, "triggerExecution": 3795, "walCommit": 83}, "eventTime": {"avg": "2026-11-18T16:43:05.101Z", "max": "2026-11-18T16:43:05.101Z", "min": "2026-11-18T16:43:05.101Z", "watermark": "2026-11-18T16:41:04.102Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 6, "numRowsUpdated": 4, "allUpdatesTimeMs": 134, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 1067, "memoryUsedBytes": 4792, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 16, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 2104}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-2]]", "startOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 2, "6": 2, "0": 0}}, "latestOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 2, "6": 2, "0": 0}}, "numInputRows": 4, "inputRowsPerSecond": 1.080205238995409, "processedRowsPerSecond": 1.0540184453227932, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "10c1696f-32f7-45a4-b8d7-88c9f4041f1c", "runId": "8c6b5a1b-ee28-478c-bf32-88f52ee341a4", "name": null, "timestamp": "2026-11-18T16:44:25.001Z", "batchId": 3, "numInputRows": 191, "inputRowsPerSecond": 50.10493179433369, "processedRowsPerSecond": 27.20797720797721, "durationMs": {"addBatch": 6417, "commitOffsets": 192, "getBatch": 1, "latestOffset": 22, "queryPlanning": 266, "triggerExecution": 7020, "walCommit": 97}, "eventTime": {"avg": "2026-11-18T16:42:53.797Z", "max": "2026-11-18T16:43:05.101Z", "min": "2026-11-18T16:41:07.101Z", "watermark": "2026-11-18T16:41:05.101Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 197, "numRowsUpdated": 191, "allUpdatesTimeMs": 299, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 762, "memoryUsedBytes": 43320, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 24, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 40496}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261118-193720-24a1b-2]]", "startOffset": {"deney-20261118-193720-24a1b-2": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 2, "6": 2, "0": 0}}, "endOffset": {"deney-20261118-193720-24a1b-2": {"2": 24, "5": 29, "4": 20, "7": 22, "1": 19, "3": 25, "6": 29, "0": 29}}, "latestOffset": {"deney-20261118-193720-24a1b-2": {"2": 24, "5": 29, "4": 20, "7": 22, "1": 19, "3": 25, "6": 29, "0": 29}}, "numInputRows": 191, "inputRowsPerSecond": 50.10493179433369, "processedRowsPerSecond": 27.20797720797721, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-86413b4f-9645-4ee0-a7f2-2cc2f344a1bc;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 2141ms :: artifacts dl 49ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-86413b4f-9645-4ee0-a7f2-2cc2f344a1bc
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/36ms)
+16:44:06 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+16:44:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 9977 milliseconds
+16:44:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7024 milliseconds
+16:44:36 ERROR Utils: Aborting task
+java.lang.IllegalStateException: Cannot call methods on a stopped SparkContext.
+This stopped SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+The currently active SparkContext was created at:
+
+org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:500)
+java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:481)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:238)
+py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)
+
+	at org.apache.spark.SparkContext.assertNotStopped(SparkContext.scala:122) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.SparkContext.submitJob(SparkContext.scala:2537) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3(PythonRDD.scala:238) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$3$adapted(PythonRDD.scala:231) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.collection.Iterator$$anon$10.next(Iterator.scala:461) ~[scala-library-2.12.18.jar:?]
+	at scala.collection.Iterator$$anon$22.next(Iterator.scala:1095) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$2(PythonRDD.scala:252) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) ~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.util.Utils$.tryWithSafeFinallyAndFailureCallbacks(Utils.scala:1397) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1(PythonRDD.scala:275) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.api.python.PythonRDD$.$anonfun$toLocalIteratorAndServe$1$adapted(PythonRDD.scala:226) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:114) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketFuncServer.handleConnection(SocketAuthServer.scala:108) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.$anonfun$run$4(SocketAuthServer.scala:69) ~[spark-core_2.12-3.5.3.jar:3.5.3]
+	at scala.util.Try$.apply(Try.scala:213) [scala-library-2.12.18.jar:?]
+	at org.apache.spark.security.SocketAuthServer$$anon$1.run(SocketAuthServer.scala:69) [spark-core_2.12-3.5.3.jar:3.5.3]
+
+2026-11-18T16:44:39.826366+00:00 $ docker rm deney-20261118-193720-24a1b-2
+deney-20261118-193720-24a1b-2

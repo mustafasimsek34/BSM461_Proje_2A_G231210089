@@ -1,0 +1,36 @@
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(4) Sort [tarih#8136 ASC NULLS FIRST, gunluk_ciro#9460 DESC NULLS LAST], true, 0
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 2
+         +- Exchange rangepartitioning(tarih#8136 ASC NULLS FIRST, gunluk_ciro#9460 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=4602]
+            +- *(3) HashAggregate(keys=[sehir#8190, tarih#8136], functions=[sum((cast(adet#8133 as double) * birim_fiyat#8134)), count(siparis_id#8130)])
+               +- AQEShuffleRead coalesced
+                  +- ShuffleQueryStage 1
+                     +- Exchange hashpartitioning(sehir#8190, tarih#8136, 8), ENSURE_REQUIREMENTS, [plan_id=4565]
+                        +- *(2) HashAggregate(keys=[sehir#8190, tarih#8136], functions=[partial_sum((cast(adet#8133 as double) * birim_fiyat#8134)), partial_count(siparis_id#8130)])
+                           +- *(2) Project [siparis_id#8130, adet#8133, birim_fiyat#8134, tarih#8136, sehir#8190]
+                              +- *(2) BroadcastHashJoin [magaza_id#8131], [magaza_id#8189], Inner, BuildRight, false
+                                 :- *(2) Project [siparis_id#8130, magaza_id#8131, adet#8133, birim_fiyat#8134, tarih#8136]
+                                 :  +- *(2) Filter ((isnotnull(tur#8135) AND (tur#8135 = satis)) AND isnotnull(magaza_id#8131))
+                                 :     +- *(2) ColumnarToRow
+                                 :        +- FileScan parquet [siparis_id#8130,magaza_id#8131,adet#8133,birim_fiyat#8134,tur#8135,tarih#8136] Batched: true, DataFilters: [isnotnull(tur#8135), (tur#8135 = satis), isnotnull(magaza_id#8131)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/satis], PartitionFilters: [], PushedFilters: [IsNotNull(tur), EqualTo(tur,satis), IsNotNull(magaza_id)], ReadSchema: struct<siparis_id:string,magaza_id:int,adet:int,birim_fiyat:double,tur:string>
+                                 +- BroadcastQueryStage 0
+                                    +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=4498]
+                                       +- *(1) Filter isnotnull(magaza_id#8189)
+                                          +- FileScan csv [magaza_id#8189,sehir#8190] Batched: false, DataFilters: [isnotnull(magaza_id#8189)], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/satis/magazalar.csv], PartitionFilters: [], PushedFilters: [IsNotNull(magaza_id)], ReadSchema: struct<magaza_id:int,sehir:string>
++- == Initial Plan ==
+   Sort [tarih#8136 ASC NULLS FIRST, gunluk_ciro#9460 DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(tarih#8136 ASC NULLS FIRST, gunluk_ciro#9460 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=4472]
+      +- HashAggregate(keys=[sehir#8190, tarih#8136], functions=[sum((cast(adet#8133 as double) * birim_fiyat#8134)), count(siparis_id#8130)])
+         +- Exchange hashpartitioning(sehir#8190, tarih#8136, 8), ENSURE_REQUIREMENTS, [plan_id=4469]
+            +- HashAggregate(keys=[sehir#8190, tarih#8136], functions=[partial_sum((cast(adet#8133 as double) * birim_fiyat#8134)), partial_count(siparis_id#8130)])
+               +- Project [siparis_id#8130, adet#8133, birim_fiyat#8134, tarih#8136, sehir#8190]
+                  +- BroadcastHashJoin [magaza_id#8131], [magaza_id#8189], Inner, BuildRight, false
+                     :- Project [siparis_id#8130, magaza_id#8131, adet#8133, birim_fiyat#8134, tarih#8136]
+                     :  +- Filter ((isnotnull(tur#8135) AND (tur#8135 = satis)) AND isnotnull(magaza_id#8131))
+                     :     +- FileScan parquet [siparis_id#8130,magaza_id#8131,adet#8133,birim_fiyat#8134,tur#8135,tarih#8136] Batched: true, DataFilters: [isnotnull(tur#8135), (tur#8135 = satis), isnotnull(magaza_id#8131)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[s3a://tablolar/satis], PartitionFilters: [], PushedFilters: [IsNotNull(tur), EqualTo(tur,satis), IsNotNull(magaza_id)], ReadSchema: struct<siparis_id:string,magaza_id:int,adet:int,birim_fiyat:double,tur:string>
+                     +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=4464]
+                        +- Filter isnotnull(magaza_id#8189)
+                           +- FileScan csv [magaza_id#8189,sehir#8190] Batched: false, DataFilters: [isnotnull(magaza_id#8189)], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/satis/magazalar.csv], PartitionFilters: [], PushedFilters: [IsNotNull(magaza_id)], ReadSchema: struct<magaza_id:int,sehir:string>

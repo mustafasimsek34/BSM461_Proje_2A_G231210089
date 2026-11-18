@@ -237,7 +237,7 @@ def ana_makine(a):
     sonuc["docker"] = json.loads(calistir("docker", "info", "--format",
                                         '{"cpu":{{.NCPU}},"bellek_bayt":{{.MemTotal}},"surum":{{json .ServerVersion}}}'))
     sonuc["kafka_bolumleri"] = dan("bolum", f"bolum-{kimlik}", "kullanilmiyor", adet=4000)
-    for index, (wm, gec) in enumerate(((1, 5), (2, 5), (2, 15))):
+    for index, (wm, gec) in enumerate(((1, 5), (2, 5), (2, 30))):
         konu = f"deney-{kimlik}-{index}"
         db = konu.replace("-", "_")
         dan("hazirla", konu, db)

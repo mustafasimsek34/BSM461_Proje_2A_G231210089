@@ -1,35 +1,96 @@
 Kategori,Metrik,Deger,Birim,Aciklama
 Z2_Format,JSON_Satir_Sayisi,3000000,satir,Ham veri toplam kayit
-Z10_Kalite,Kirli_Eksik_Kayit,6020,adet,Null veya <=0 degerli kayitlar
+Z10_Kalite,Eksik_Alanli_Kayit,3036,satir,En az bir beklenen anahtar bulunmuyor
+Z10_Kalite,Null_Degerli_Kayit,2984,satir,En az bir beklenen anahtar açıkça JSON null
+Z10_Kalite,Bos_Metinli_Kayit,0,satir,En az bir beklenen alan boş metin
+Z10_Kalite,Gecersiz_JSON_Kayit,0,satir,JSON nesnesine ayrıştırılamayan satır
+Z10_Kalite,Kirli_Eksik_Kayit,6020,adet,Karantinaya ayrılan benzersiz ham satır sayısı
 Z10_Kalite,Tekrar_Eden_Kayit,5947,adet,Ayni siparis_id tekrari
 Z10_Kalite,Temiz_Kayit_Sayisi,2988033,adet,Analize giren net kayit
 Z2_Format,Ham_JSON_Boyut,462631150,bayt,14 JSONL dosyası
 Z1_Olcek,Ortalama_Olay,154.21,bayt,Satır sonu dahil
 Z2_Format,Kontrol_JSON_Boyut,421999441,bayt,8 dosya
 Z2_Kodek,Parquet_snappy_Boyut,66497222,bayt,8 dosya
-Z2_Kodek,Parquet_snappy_Yazma,21.19,saniye,2988033 satır
+Z2_Kodek,Parquet_snappy_Yazma,15.33,saniye,2988033 satır
 Z2_Kodek,Parquet_zstd_Boyut,42757468,bayt,8 dosya
-Z2_Kodek,Parquet_zstd_Yazma,12.53,saniye,2988033 satır
+Z2_Kodek,Parquet_zstd_Yazma,14.83,saniye,2988033 satır
 Z2_Kodek,Parquet_gzip_Boyut,42000417,bayt,8 dosya
-Z2_Kodek,Parquet_gzip_Yazma,15.96,saniye,2988033 satır
-Z2_Ayni_Sorgu,JSON_1,7.7006,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_snappy_1,0.655,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_zstd_1,0.5317,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_gzip_1,0.404,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_snappy_2,0.4728,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_zstd_2,0.4626,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_gzip_2,0.4295,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,JSON_2,6.2512,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_zstd_3,0.4527,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_gzip_3,0.4028,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,JSON_3,6.0432,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
-Z2_Ayni_Sorgu,Parquet_snappy_3,0.331,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Kodek,Parquet_gzip_Yazma,19.47,saniye,2988033 satır
+Z2_Ayni_Sorgu,JSON_1,11.0268,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_snappy_1,0.9604,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_zstd_1,0.968,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_gzip_1,1.3701,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_snappy_2,0.6729,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_zstd_2,0.6528,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_gzip_2,0.5445,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,JSON_2,6.6912,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_zstd_3,0.4245,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_gzip_3,0.6123,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,JSON_3,8.1841,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
+Z2_Ayni_Sorgu,Parquet_snappy_3,0.8215,saniye,"COUNT(*)=2988033, SUM(adet)=28124687"
 Z4_Depo,Tarih_Bolumlu_Parquet_Dosya,112,adet,"Toplam 85680851 bayt, ort 765008 bayt/dosya"
 Z3_Bolumleme,urun_id_EnBuyukPay,26.14,yuzde,En yogun anahtar: 1
 Z3_Bolumleme,urun_id_MaxBolOrt_8Bolum,3.27,kat,8 bolumde en dolu / ortalama
 Z3_Bolumleme,magaza_id_EnBuyukPay,10.76,yuzde,En yogun anahtar: 19
 Z3_Bolumleme,magaza_id_MaxBolOrt_8Bolum,2.0,kat,8 bolumde en dolu / ortalama
-Z7_Delta,Surum_0_Satir,2988033,satir,s3a://tablolar/satis-surum-deneyi/00a2231cf6284014a3c3038169b114a5
-Z7_Delta,Surum_1_Satir,2988133,satir,"100 ek satır, s3a://tablolar/satis-surum-deneyi/00a2231cf6284014a3c3038169b114a5"
-Z5_Performans,SortMergeJoin_Ort_3Tekrar,9.391,saniye,Broadcast kapali join
-Z5_Performans,BroadcastJoin_Ort_3Tekrar,6.163,saniye,Broadcast acik join
+Z7_Delta,Surum_0_Satir,2988033,satir,s3a://tablolar/satis-surum-deneyi/534562e6915d4e348da03e3a7ec12cf6
+Z7_Delta,Surum_1_Satir,2988133,satir,"100 ek satır, s3a://tablolar/satis-surum-deneyi/534562e6915d4e348da03e3a7ec12cf6"
+Z5_Performans,SortMergeJoin_Ort_3Tekrar,8.028,saniye,Broadcast kapali join
+Z5_Performans,BroadcastJoin_Ort_3Tekrar,3.901,saniye,Broadcast acik join
+Z8_Akis,1dk_5yuzde_gonderilen,200,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_gec_gonderilen,10,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_alinan,193,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_gec_atilan,7,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_olay_saniye,50,olay/s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_olaydan_mongo_p99_s,12.85,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,1dk_5yuzde_olaydan_mongo_en_yavas_s,12.867,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_gonderilen,200,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_gec_gonderilen,10,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_alinan,199,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_gec_atilan,1,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_olay_saniye,50,olay/s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_olaydan_mongo_p99_s,12.657,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_5yuzde_olaydan_mongo_en_yavas_s,12.677,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_gonderilen,200,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_gec_gonderilen,60,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_alinan,199,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_gec_atilan,1,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_olay_saniye,50,olay/s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_olaydan_mongo_p99_s,12.413,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,2dk_30yuzde_olaydan_mongo_en_yavas_s,12.43,s,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_en_yogun_ortalamaya_oran,3.2,kat,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_0,722,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_1,288,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_2,147,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_3,421,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_4,199,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_5,138,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_6,485,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,urun_id_bolum_7,1600,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_en_yogun_ortalamaya_oran,1.03,kat,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_0,515,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_1,487,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_2,507,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_3,492,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_4,501,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_5,479,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_6,511,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z3_Kafka,siparis_id_bolum_7,508,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z6_Mongo,mongo_p99_sehir,6.351,ms,"200 tekrar, akis-deneyleri/20261118-232002-195f7/sonuc.json"
+Z6_Mongo,mongo_p99_kritik,12.813,ms,"200 tekrar, akis-deneyleri/20261118-232002-195f7/sonuc.json"
+Z8_Akis,tekrar_satis_kafka_kopyasi,2,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z8_Akis,tekrar_satis_mongo_defteri,1,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z11_Kirilma,kafka_kapaliyken_onay,0,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z11_Kirilma,checkpoint_dogrulama,1,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z11_Kirilma,kafka_toparlanma,1,olay,akis-deneyleri/20261118-232002-195f7/sonuc.json
+Z7_Atomiklik,atomiklik_v0,2988033,satir,delta-20261118-233110-560cd2.log
+Z7_Atomiklik,atomiklik_v1,2988133,satir,delta-20261118-233110-560cd2.log
+Z7_Atomiklik,atomiklik_delta_guncel,2988133,satir,delta-20261118-233110-560cd2.log
+Z7_Atomiklik,atomiklik_dogrudan_parquet,5976166,satir,delta-20261118-233110-560cd2.log
+Z5_UI,tamamlanan_gorev,5,gorev,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p0,517.0,ms,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p25,3353.0,ms,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p50,6428.0,ms,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p75,6515.0,ms,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p99,6663.0,ms,spark-ui-gorevler.json
+Z5_UI,gorev_suresi_p100,6663.0,ms,spark-ui-gorevler.json

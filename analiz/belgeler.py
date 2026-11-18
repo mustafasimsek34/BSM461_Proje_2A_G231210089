@@ -91,9 +91,10 @@ def uret(a):
         son = next((r for r in log.splitlines() if r.startswith('{"yol"') and "delta_guncel" in r), None)
         if son and "beklenen 91" in log:
             d = json.loads(son)
-            delta = (f"Delta sürüm 0 {d['v0']} satır, sürüm 1 ve güncel okuma {d['v1']} satır. "
-                     f"Doğrudan Parquet taraması {d['dogrudan_parquet']} fiziksel satır gördü. "
-                     f"Kanıt {yol.name}.")
+            delta = (f"Delta sürüm 0 {d['v0']:,} satır, sürüm 1 ve güncel okuma {d['v1']:,} satır. "
+                     f"Commit öncesi kesilen yazma {d['dogrudan_parquet'] - d['delta_guncel']:,} satırı "
+                     f"Parquet nesnelerine ekledi. Doğrudan tarama {d['dogrudan_parquet']:,} fiziksel satır gördü. "
+                     f"Kesinti günlüğü {yol.name}.")
             break
     katkilar = json.loads(a.katki.read_text(encoding="utf-8-sig")) if a.katki else {}
     if a.commit and not re.fullmatch(r"[0-9a-f]{40}", a.commit):
@@ -151,6 +152,8 @@ def uret(a):
           "Tek Spark sürücüsü ve tek MongoDB yazıcısı bu ölçeğin ilk kapasite sınırı adayıdır. "
           "10× yükte bölümler, Spark yürütücüleri ve Mongo shard’ları ölçülen tepe kapasitesine göre artırılır. "
           "100× yükte sıcak ürünler kovalara ayrılır, bölgeler arası ayrıştırma ve geri basınç sınırları gerekir.")
+    sayfa.append(yazi("Ortalama günde 1.036.800.000 olay gelir. Saklama ortalama hacim üzerinden, "
+                      "Kafka alımı ve akış işleme gecikmesini belirleyen kapasite ise tepe üzerinden planlanır."))
     bolum("5 · Depolama · Z2, Z4 ve Z7",
           "Spark aynı temiz kayıtları dört biçimde yazar ve her biçimde COUNT(*) ile SUM(adet) hesaplar. "
           "Ölçümden önce Spark önbelleği temizlenir. Isınma turundan sonra format sırası döndürülür.")
@@ -165,6 +168,9 @@ def uret(a):
         sayfa.append(yazi(f"Zstd oranı %{oran * 100:.1f} ve 1× yükte tek kopya tahmini {ham_tb * oran:.2f} TB. "
                           f"Ayrı Delta deneyinde sürüm 0’da {olcum('Surum_0_Satir')}, sürüm 1’de "
                           f"{olcum('Surum_1_Satir')} satır ölçüldü."))
+        pq = toplu["Tarih_Bolumlu_Parquet_Dosya"]
+        sayfa.append(yazi(f"Tarih bölümlü çıktı {pq['Deger']} dosya üretti. {pq['Aciklama']}. "
+                          "Zstd, sıkıştırma oranı ve yazma süresi birlikte değerlendirildiğinde 30 günlük arşiv hesabında kullanıldı."))
     else:
         sayfa.append(yazi("Aynı sorguyla ölçülen format tablosu ve yeni Delta sürüm sayıları bu raporda beklemededir."))
     if delta:
@@ -181,6 +187,8 @@ def uret(a):
         for anahtar, deger in akis["kafka_bolumleri"].items():
             sayfa.append(yazi(f"{anahtar} · 4.000 Kafka teslimi · {deger['bolumler']} · en yoğun/ortalama "
                               f"{deger['en_yogun_ortalamaya_oran']:.3f} kat."))
+    sayfa.append(yazi("Eşit dağılım varsayımıyla sekiz bölüm 96.000 olay/s tepede bölüm başına 12.000 olay/s gerektirir. "
+                      "Sekiz bölüm yerel deney seçimidir. Üretim bölüm sayısı ölçülen bölüm başı sürdürülebilir hız ve kapasite payıyla belirlenir."))
     bolum("7 · Toplu hat · Z5",
           "Ham olaylar açık şemayla okunur. Geçersiz alanlar karantinaya, geçerli kayıtlar kimlik tekilleştirmesine gider. "
           "Ürün ve mağaza boyutlarıyla birleştirme sonrası iki sorgu çalışır.",
@@ -207,7 +215,8 @@ def uret(a):
     if akis.get("deneyler"):
         makine = akis["docker"]
         sayfa.append(yazi(f"Deney ortamı {akis['makine']}, Docker {makine['surum']}, {makine['cpu']} vCPU, "
-                          f"{makine['bellek_bayt'] / 2**30:.2f} GiB. Üretim hızı {akis['olay_saniye']} olay/s."))
+                          f"{makine['bellek_bayt'] / 2**30:.2f} GiB. Üretim hızı {akis['olay_saniye']} olay/s. "
+                          "Bu teslimde akış ve toplu deneylerin bir bölümü aynı makinede eşzamanlı yürüdü."))
         satirlar = [["Watermark / geç oranı", "Gönderilen / işlenen / atılan", "Uçtan MongoDB’ye p99 / max (s)"]]
         for d in akis["deneyler"]:
             satirlar.append([f"{d['watermark_dakika']} dk / %{d['gec_orani_yuzde']}",
@@ -223,14 +232,27 @@ def uret(a):
                               "Pano yenilemesi 0–5 s ekleyebilir."))
     else:
         sayfa.append(yazi("Geç olay, MongoDB görünürlük ve checkpoint deneyleri sonuç tablosu bekliyor."))
+    sayfa.append(PageBreak())
     bolum("9 · Servis deposu ve pano · Z6, Z9",
           "MongoDB ciroyu gün ve şehir anahtarıyla, stoğu ürün kimliğiyle saklar. Ciro kuruş cinsindedir. Bileşik ciro "
           "indeksi tek güne erişip ciro sırasını destekler. Stok indeksi stok ≤20 aralığını tarar. Pano MongoDB’yi beş "
-          "saniyede bir okur. Gün tek başına shard anahtarı olursa bugünün tüm yazıları tek shard’da toplanabilir.")
-    if akis.get("kural_ve_gecikme"):
-        q = akis["kural_ve_gecikme"]
-        sayfa.append(yazi(f"Sürücü gözleminde 200 tekrar sonunda p99 şehir sorgusu {q['mongo_p99_ms']['sehir']} ms, "
-                          f"kritik stok sorgusu {q['mongo_p99_ms']['kritik']} ms. Senaryo p99 hedefi 50 ms."))
+          "saniyede bir okur. Gün tek başına shard anahtarı olursa bugünün tüm yazıları tek shard’da toplanabilir.",
+          "MongoDB, her görünümün alanlarını kendi belgesinde gömer. Pano her görünümü tek indeksli sorguyla "
+          "okuyabildiği ve batch güncellemeleri aynı belgede koşullu uygulanabildiği için MongoDB seçildi.")
+    q = akis.get("kural_ve_gecikme", {})
+    p99 = q.get("mongo_p99_ms", {})
+    sayfa.extend([yazi("Tablo 4 · Panonun erişim desenleri", ALT),
+                  tablo([["Pano sorgusu", "Sıklık", "p99 hedefi", "Yerel p99"],
+                         ["Güne göre şehir cirosu, azalan ciro sırası", "5 saniyede bir", "≤50 ms",
+                          f"{p99['sehir']} ms" if "sehir" in p99 else "—"],
+                         ["20 adet ve altındaki ürünler, düşük stok önce", "5 saniyede bir", "≤50 ms",
+                          f"{p99['kritik']} ms" if "kritik" in p99 else "—"]],
+                        [W * .41, W * .20, W * .18, W * .21])])
+    if q:
+        sayfa.append(yazi(f"Her sorgu, ölçüm dışı ısınmadan sonra {q['sorgu_tekrari']} kez çalıştırıldı."))
+    if (k / "pano.png").is_file():
+        sayfa.extend([grafik(k / "pano.png", W * .94, 11 * cm),
+                      yazi("Şekil 2 · Canlı pano, şehir cirosu ve kritik stok", ALT)])
     sayfa.append(PageBreak())
     bolum("10 · Veri kalitesi, KVKK ve analiz · Z10",
           "Sentetik veride doğrudan müşteri alanı bulunmaz. Gerçek müşteri tablosuyla birleşebilen sipariş kimliği "
@@ -238,22 +260,35 @@ def uret(a):
     if guncel_toplu:
         sayfa.append(yazi(f"Ham {olcum('JSON_Satir_Sayisi')} = karantina {olcum('Kirli_Eksik_Kayit')} + "
                           f"geçerli tekrar {olcum('Tekrar_Eden_Kayit')} + temiz {olcum('Temiz_Kayit_Sayisi')} satır."))
+        kusurlar = [["Kusur", "Etkilenen satır", "İşlem"]]
+        for metrik, ad in (
+            ("Eksik_Alanli_Kayit", "Eksik JSON anahtarı"), ("Null_Degerli_Kayit", "Açık JSON null"),
+            ("Bos_Metinli_Kayit", "Boş metin"), ("Gecersiz_JSON_Kayit", "Geçersiz JSON nesnesi"),
+        ):
+            if metrik in toplu:
+                kusurlar.append([ad, olcum(metrik), "Karantina"])
+        kusurlar.append(["Geçerli sipariş kimliği tekrarı", olcum("Tekrar_Eden_Kayit"), "Tekilleştirme"])
+        sayfa.extend([yazi("Tablo 5 · Ham veri kusurları ve işlem", ALT),
+                      tablo(kusurlar, [W * .49, W * .25, W * .26]),
+                      yazi("Bir satır birden fazla kusur taşıyabilir. Karantina toplamı her satırı bir kez sayar.")])
     else:
         sayfa.append(yazi("Yeni eşitlik kontrolü toplu işte uygulanıyor. Grafikler mevcut toplu sorgu CSV’lerinden üretildi."))
-    sayfa += [grafik(k / "analiz-kategori.png", W * .91), yazi("Şekil 2 · Kategori bazında ciro ve iade", ALT),
+    sayfa += [PageBreak(), grafik(k / "analiz-kategori.png", W * .91), yazi("Şekil 3 · Kategori bazında ciro ve iade", ALT),
               yazi(bulgu["kategori"]), grafik(k / "analiz-sehir.png", W * .91),
-              yazi("Şekil 3 · Günlük şehir cirosu", ALT), yazi(bulgu["sehir"]), PageBreak()]
+              yazi("Şekil 4 · Günlük şehir cirosu", ALT), yazi(bulgu["sehir"]), PageBreak()]
 
-    bolum("11 · Bu sistem nerede kırılır? · Z11",
-          "Kafka broker kesintisi. Tek broker kapatıldığında istemci teslim zaman aşımı alabilir ve Spark ofset bekler. "
-          "Broker döndüğünde aynı konuya yeni olay yollanır. Onaylanmamış olay, aynı kimlikle kaynakta yeniden yollanmalıdır.",
-          "Spark süreci kesintisi. Kapsayıcı dururken yeni olay Kafka’ya yazılır. Spark aynı kapsayıcı ve checkpoint ile "
-          "yeniden açılır. Olay defteri, stok seviyeleri ve ciro karşılaştırılır. Aynı olay ikinci kez gönderildiğinde stok "
-          "yalnızca bir satış etkisi alır.",
-          "Delta commit kesintisi. Yeni Parquet nesnesinin yazılmasından sonra Spark uygulaması 91 koduyla sona erer. "
-          "Yeni Spark oturumu son geçerli Delta sürümünü ve ham Parquet’teki fiziksel satır sayısını karşılaştırır.",
-          "MongoDB erişimi kesilince pano HTTP 503 verir. Spark sonuç yazma hatasında batch’i ilerletmez. MongoDB ve "
-          "checkpoint birlikte geri geldiğinde aynı batch güvenle yeniden uygulanabilir. Laboratuvarda tek düğüm kullanılır.")
+    bolum("11 · Bu sistem nerede kırılır? · Z11")
+    sayfa.extend([yazi("Tablo 6 · Kesinti, gözlem ve toparlanma", ALT),
+                  tablo([["Tetikleyici", "Gözlem", "Toparlanma"],
+                         ["Kafka broker durur", "Üretici teslim zaman aşımı, Spark ofset bekler.",
+                          "Broker’ı başlat. Onaysız olayları ilk kimliğiyle yeniden gönder."],
+                         ["Spark süreci durur", "Yeni olaylar Kafka’da kalır, MongoDB ilerlemez.",
+                          "Aynı checkpoint ile başlat. Defteri, stokları ve ciroyu karşılaştır."],
+                         ["Delta yazımı commit öncesi kesilir", "Fiziksel Parquet satırları artar. Delta geçmişi aynı kalır.",
+                          "Son geçerli Delta sürümünü oku. Sahipsiz dosyaları saklama penceresinden sonra temizle."],
+                         ["MongoDB erişimi kesilir", "Pano HTTP 503, akış sonuç yazımında durur.",
+                          "MongoDB ve checkpoint erişimi dönünce aynı batch’i yeniden çalıştır."]],
+                        [W * .25, W * .32, W * .43])])
     if akis.get("kafka_kesintisi"):
         sayfa.append(yazi("Kafka kesinti çıktısı  " + str(akis["kafka_kesintisi"]["teslim_hatasi"][0])))
     if akis.get("kafka_toparlanma"):
@@ -285,19 +320,26 @@ def uret(a):
           "çalıştırma kanıtları üzerinden belgeye alındı. Grup üyeleri teslimden önce kodu, gerekçeleri ve sonuçları gözden geçirir.",
           "Kaynaklar  BSM 461 Dönem Projesi yönergesi, kanit/senaryo.txt, Spark Structured Streaming 3.5 belgeleri, "
           "Delta Lake 3.2.1 TransactionalWrite ve DeltaLog kaynakları. Ayrıntılı bağlantılar analiz/tasarim.md dosyasındadır.")
-    bolum("Ek · Olay alanları",
-          "olay_zamani ISO 8601 olay zamanı, siparis_id sentetik olay kimliği, magaza_id mağaza anahtarı, urun_id "
-          "ürün anahtarı, adet miktar, birim_fiyat TL, tur satış / iade / stok girişi. "
-          "Ortam kontrolü, sorgu planları ve ölçüm tabloları kanit/ dizinindedir.")
+    bolum("Ek · Olay alanları", "Ortam kontrolü, sorgu planları ve ölçüm tabloları kanit/ dizinindedir.")
+    sayfa.extend([yazi("Tablo 7 · Satış olayı veri sözlüğü", ALT),
+                  tablo([["Alan", "Tip", "Örnek", "Anlam"],
+                         ["olay_zamani", "ISO 8601", "2026-11-16T10:32:00Z", "Olay zamanı"],
+                         ["siparis_id", "Metin", "S000000014", "Sentetik olay kimliği"],
+                         ["magaza_id", "Tamsayı", "19", "Mağaza anahtarı"], ["urun_id", "Tamsayı", "1", "Ürün anahtarı"],
+                         ["adet", "Tamsayı", "3", "Hareket miktarı"], ["birim_fiyat", "Ondalık TL", "149.90", "Birim fiyat"],
+                         ["tur", "Metin", "stok_girisi", "Satış, iade veya stok girişi"]],
+                        [W * .22, W * .20, W * .31, W * .27])])
     if (k / "ortam.png").is_file():
-        sayfa.extend([grafik(k / "ortam.png", W * .70), yazi("Şekil 4 · Başlangıç ortam denetimi", ALT)])
+        sayfa.extend([grafik(k / "ortam.png", W * .83), yazi("Şekil 5 · Başlangıç ortam denetimi", ALT)])
     sayfa.append(PageBreak())
     bolum("13 · Katkı beyanı",
           "Üye katkısı ve onay alanları grup tarafından doğrulanarak doldurulur.")
-    katkilar_tablo = [["Üye", "Doğrulanan katkı", "Onay / tarih"]]
+    katkilar_tablo = [["Üye", "Doğrulanan katkı", "Onay ve imza"]]
     for uye in ("Salim Serhat Polat", "Mustafa Şimşek", "Sedat Mert"):
         kayit = katkilar.get(uye, {})
-        katkilar_tablo.append([uye, kayit.get("katki", "………………………"), kayit.get("onay", "…………")])
+        onay = kayit.get("onay", "Onay bekleniyor")
+        imza = kayit.get("imza", "İmza ……………")
+        katkilar_tablo.append([uye, kayit.get("katki", "………………………"), f"{onay} · {imza}"])
     sayfa.append(tablo(katkilar_tablo, [W * .37, W * .36, W * .27]))
     rapor.build(sayfa, onFirstPage=altbilgi, onLaterPages=altbilgi)
 

@@ -32,11 +32,11 @@ Tek makine deney ortamı birkaç milyon satır içindir. Senaryoda ilk aday darb
 
 JSONL, Parquet Snappy, Zstd ve Gzip aynı temiz kayıt ve aynı yedi sütunla yazılır. Okuma sorgusu tüm biçimlerde `COUNT(*)` ve `SUM(adet)` döndürür. Spark önbelleği temizlenir, ölçümsüz bir ısınma turu yapılır, sıra tekrarlar arasında döndürülür. Sistem ve nesne istemcisinin önbelleği süreç içinde sıcak kalabilir. Ölçüm çoklu tekrar ve dosya baytıyla birlikte değerlendirilir.
 
-Üç turda tüm biçimler 2.988.033 satır ve 28.124.687 adet döndürdü. Okuma medyanı JSON’da 6,251 s, Snappy’de 0,473 s, Zstd’de 0,463 s ve Gzip’te 0,404 s. Zstd, ölçülen üç kodek arasında en hızlı yazımı sağladı. Ana tarih bölümlü çıktının varsayılanı kitteki Snappy. Bu çıktı 112 dosya ve dosya başına ortalama 765.008 bayt üretti. Ölçüm sırasındaki Docker ortamı 8 vCPU ve 7,66 GiB belleğe sahipti. Akış deneyleri aynı makinede kısmen eşzamanlı çalıştı. [Ölçümler](../kanit/olcumler.csv)
+Üç turda tüm biçimler 2.988.033 satır ve 28.124.687 adet döndürdü. Okuma medyanı JSON’da 8,184 s, Snappy’de 0,822 s, Zstd’de 0,653 s ve Gzip’te 0,612 s. Zstd, ölçülen üç kodek arasında en hızlı yazımı sağladı. Ana tarih bölümlü çıktının varsayılanı kitteki Snappy. Bu çıktı 112 dosya ve dosya başına ortalama 765.008 bayt üretti. Ölçüm sırasındaki Docker ortamı 8 vCPU ve 7,66 GiB belleğe sahipti. Akış deneyleri aynı makinede kısmen eşzamanlı çalıştı. [Ölçümler](../kanit/olcumler.csv)
 
 Ham nesneler `ham/satis/tarih=…/`, Parquet `islenmis/satis/tarih=…/` ve analitik Delta `tablolar/satis` altındadır. Tarih filtresi ilgili bölümleri seçebilir. Çok sayıda küçük nesne, S3 liste ve açma çağrılarını büyütür. Aynı tarih içindeki Parquet dosyaları ortalama boyut ve iş paralelliği elverdiğinde birleşebilir. S3'te dizin yeniden adlandırma taşımaya benzer kopyala/sil adımlarına dönüşebilir. Delta okuyucusu görünürlüğü işlem günlüğünden alır. Kapsam, yerel S3 uyumlu depoda tek Delta yazıcısını içerir.
 
-Normal Delta tablosu yalnızca temiz olayları tutar. Zaman yolculuğu, ayrı tabloda ilk sürüm ve ardından 100 satır ekleyerek ölçülür. Atomiklik deneyi 1.100 satır commit edildikten sonra 100 satırın Parquet dosyasını yazar ve günlüğü yayımlamadan sonlanır. Yeni okuyucu her iki Delta sürümünü ve doğrudan Parquet sayısını kontrol eder. [Delta Lake 3.2.1 yazma kodu](https://github.com/delta-io/delta/blob/v3.2.1/spark/src/main/scala/org/apache/spark/sql/delta/files/TransactionalWrite.scala)
+Normal Delta tablosu yalnızca temiz olayları tutar. Zaman yolculuğu, ayrı tabloda ilk sürüm ve ardından 100 satır ekleyerek ölçülür. Atomiklik deneyi, ilk sürümdeki temiz satış kümesini tekrar Parquet nesnelerine yazar ve günlüğü yayımlamadan sonlanır. Yeni okuyucu her iki Delta sürümünü ve doğrudan Parquet sayısını kontrol eder. [Delta Lake 3.2.1 yazma kodu](https://github.com/delta-io/delta/blob/v3.2.1/spark/src/main/scala/org/apache/spark/sql/delta/files/TransactionalWrite.scala)
 
 ## Z3 ve Z8 · Kafka, watermark ve tekrarlar
 
@@ -44,15 +44,15 @@ Normal Delta tablosu yalnızca temiz olayları tutar. Zaman yolculuğu, ayrı ta
 
 Laboratuvarda RF=1 ile `acks=all` tek ISR kopyasını bekler. İdempotent üretici kendi yeniden denemelerini ayıklar. Uygulamanın aynı olayı iki defa göndermesi Spark ve MongoDB kimlik denetimine kalır. Üretimde başlangıç önerisi RF=3, minimum ISR=2 ve temiz lider seçimidir. Ağ bölünmesinde azınlık yazamaz. Sağlıklı ağda kopya onayı gecikmeyi artırır. Bu üretim tercihi PACELC açısından **PC/EC** yönündedir. Yerel tek düğümde ağ bölünmesi ve kopya çoğunluğu deneylenemez.
 
-Ciro, Türkiye günü başına artımlı bir takvim penceresi. Stok, ürün başına açılıştan bu yana biriken hareket. Beş saniyelik tetikleme bulunan sonuçları gün kapanmadan yazar. İki dakikalık watermark, olay zamanı ilerlemesine bağlı olarak geç kayıtları ayıklar ve Spark'ın tekilleştirme durumunu sınırlar. Sınırda, en yeni olay daha ileri bir zaman taşıyorsa tam 120 saniye yaşındaki olay düşebilir. Deney önce watermark'ı işaretlerle ilerletir, sonra 30–120 saniye yaşlandırılmış olayları %5 ve %15 oranlarında yollayıp sayıları karşılaştırır. Gecikme gönderim öncesinden MongoDB grubunun tamamlandığı ana kadar izlenir. Pano yenilemesi ölçülen MongoDB gecikmesine 0–5 saniye daha ekleyebilir. [Spark Structured Streaming 3.5 belgeleri](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html)
+Ciro, Türkiye günü başına artımlı bir takvim penceresi. Stok, ürün başına açılıştan bu yana biriken hareket. Beş saniyelik tetikleme bulunan sonuçları gün kapanmadan yazar. İki dakikalık watermark, olay zamanı ilerlemesine bağlı olarak geç kayıtları ayıklar ve Spark'ın tekilleştirme durumunu sınırlar. Sınırda, en yeni olay daha ileri bir zaman taşıyorsa tam 120 saniye yaşındaki olay düşebilir. Deney önce watermark'ı işaretlerle ilerletir, sonra 30–120 saniye yaşlandırılmış olayları %5 ve %30 oranlarında aynı hızda ve aynı sayıda yollayıp sonuçları karşılaştırır. Gecikme gönderim öncesinden MongoDB grubunun tamamlandığı ana kadar izlenir. Pano yenilemesi ölçülen MongoDB gecikmesine 0–5 saniye daha ekleyebilir. [Spark Structured Streaming 3.5 belgeleri](https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html)
 
 | Watermark | Geç olay oranı | Gönderilen / geç / kabul / atılan | Kayıp | En yavaş MongoDB görünürlüğü |
 | --- | ---: | --- | ---: | ---: |
-| 1 dk | %5 | 200 / 10 / 193 / 7 | %3,5 | 9,717 s |
-| 2 dk | %5 | 200 / 10 / 199 / 1 | %0,5 | 9,238 s |
-| 2 dk | %15 | 200 / 30 / 199 / 1 | %0,5 | 10,745 s |
+| 1 dk | %5 | 200 / 10 / 193 / 7 | %3,5 | 12,867 s |
+| 2 dk | %5 | 200 / 10 / 199 / 1 | %0,5 | 12,677 s |
+| 2 dk | %30 | 200 / 60 / 199 / 1 | %0,5 | 12,430 s |
 
-İki dakika, 50 olay/s hızındaki senaryo örneğinde %1 kayıp ve 30 saniye görünürlük hedeflerini karşıladı. Aynı deneyde Kafka bölüm başına en yoğun/ortalama oranı, ürün anahtarındaki 3,20’den sipariş kimliğinde 1,03’e düştü. [Akış sonuçları](../kanit/akis-deneyleri/20261118-193720-24a1b/sonuc.json)
+İki dakika, 50 olay/s hızındaki senaryo örneğinde %1 kayıp ve 30 saniye görünürlük hedeflerini karşıladı. Aynı deneyde Kafka bölüm başına en yoğun/ortalama oranı, ürün anahtarındaki 3,20’den sipariş kimliğinde 1,03’e düştü. [Akış sonuçları](../kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
 
 Kafka → Spark okuma ve MongoDB yazma Spark ofset commit edilmeden tekrar denenebilir. Olay defterinin benzersiz `_id` alanı aynı olayın ikinci kez kabulünü önler. Önceden kısmen yazılmış aynı batch, defterdeki batch kimliğinden yeniden hesaplanır. Ciro ve stok belgesinin artışı ve `son_batch` alanı aynı atomik MongoDB güncellemesindedir. Çökme halinde kabul edilen olayların sonuç etkisi tekilleşir. Farklı belgeler ve koleksiyonlar kısa süreli farklı batch'leri gösterebilir. MongoDB birimiyle Spark checkpoint birlikte saklanır ve tek yazıcıyla kullanılır.
 
@@ -66,7 +66,7 @@ Kafka → Spark okuma ve MongoDB yazma Spark ofset commit edilmeden tekrar denen
 
 MongoDB'de `ciro._id=gün|şehir` ve `stok._id=ürün` modelinin belgeleri, panonun ihtiyacı olan alanları gömer. Bir günün şehirleri `{tarih:1, ciro_kurus:-1, sehir:1}` ile, `stok ≤ 20` aralığı `{stok:1, _id:1}` ile taranır. Pano her ikisini 5 saniyede bir ister. MongoDB bu iki sorguya doğrudan bileşik indeks kullanır. Redis ile benzer okuma için sıralı kümeler ve ayrıca zaman/kalıcılık yönetimi gerekir. Yerel p99 deneyi, ölçüm dışı ısınma sonrasında her sorguyu 200 defa sürücüden çalıştırır. Hedef p99 en çok 50 ms. Üretimde `tarih` tek başına shard anahtarı olursa bugünün ciro yazıları tek shard'da yoğunlaşır. Olay defteri kimliği hash ile dağıtılabilir, çok sıcak ciro veya stok belgeleri kovalara bölünüp birleşik görünüm oluşturabilir.
 
-Yerel p99 şehir sorgusunda 1,974 ms, kritik stok sorgusunda 2,764 ms ölçüldü. Bu değerler 50 ms hedefinin altındadır. Stok testi ürünü 150 adetten 19’a indirdi. İki Kafka kopyası tek satış etkisi yarattı. Sonraki iade ve stok girişi, üçer adet ekleyerek stoğu 25’e çıkardı. [Akış sonuçları](../kanit/akis-deneyleri/20261118-193720-24a1b/sonuc.json)
+Yerel p99 şehir sorgusunda 6,351 ms, kritik stok sorgusunda 12,813 ms ölçüldü. Bu değerler 50 ms hedefinin altındadır. Stok testi ürünü 150 adetten 19’a indirdi. İki Kafka kopyası tek satış etkisi yarattı. Sonraki iade ve stok girişi, üçer adet ekleyerek stoğu 25’e çıkardı. [Akış sonuçları](../kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
 
 ## Z10 · Kalite, veri sözlüğü ve KVKK
 
@@ -82,7 +82,7 @@ Yerel p99 şehir sorgusunda 1,974 ms, kritik stok sorgusunda 2,764 ms ölçüld�
 
 Toplu iş, ham = karantina + geçerli tekrar + temiz kontrolünü çalıştırır. Eksik alan, geçersiz değer ve türler Delta karantinasına ayrılır. Tekrarlar geçerli kayıtlar içinde sayılır. Çarpıklık Kafka dağılımında, geç olaylar watermark deneyinde ayrı ölçülür.
 
-3.000.000 ham satır = 6.020 karantina + 5.947 geçerli tekrar + 2.988.033 temiz satır. [Kalite ölçümleri](../kanit/olcumler.csv)
+3.000.000 ham satır = 6.020 karantina + 5.947 geçerli tekrar + 2.988.033 temiz satır. Ham JSON denetiminde 3.036 satırda beklenen anahtar eksik, 2.984 satırda açık `null` bulundu. [Kalite ölçümleri](../kanit/olcumler.csv)
 
 Olaylar sentetiktir. Müşteri adı, iletişim bilgisi, IP ve ödeme alanı bulunmaz. Gerçek sistemde sipariş kimliği müşteri kaydıyla birleşebiliyorsa dolaylı tanımlayıcı olarak ele alınır. Panoda kimlik yayımlanmaz. Gerçek veride kimlik ve karantina erişimi kısıtlanır, saklama süresi ve imha süreci tanımlanır. Şehir, kategori ve ürün grafikleri yalnızca toplulaştırılmış sonuçları içerir.
 
@@ -97,4 +97,4 @@ Olaylar sentetiktir. Müşteri adı, iletişim bilgisi, IP ve ödeme alanı bulu
 
 Kafka kapalıyken üretici sıfır onay ve `_MSG_TIMED_OUT` bildirdi. Broker yeniden açıldığında çalışan Spark oturumu yeni olayı aynı checkpoint kimliğiyle MongoDB’ye aktardı. Spark’ın kendi durdurma deneyinde de Kafka’da bekleyen bir olay yeniden başlatma sonrası deftere bir kez girdi. İki deneyde stok ve ciro defterden yeniden hesaplanarak karşılaştırıldı. [Canlı kesinti günlüğü](../kanit/kirilma-deneyi.log)
 
-Delta yazımı commit öncesi 91 koduyla kesildi. Doğrudan Parquet taraması 1.200 fiziksel satırı gördü. Son geçerli Delta sürümü 1.100 satır, sürüm 0 ise 1.000 satır döndürdü. [Delta günlüğü](../kanit/delta-20261118-194428-a9e31c.log)
+2.988.033 temiz satış satırı Parquet nesnelerine yazıldıktan sonra iş, commit öncesinde 91 koduyla kesildi. Doğrudan Parquet taraması 5.976.166 fiziksel satırı gördü. Son geçerli Delta sürümü 2.988.133 satır, sürüm 0 ise 2.988.033 satır döndürdü. [Delta günlüğü](../kanit/delta-20261118-233110-560cd2.log)

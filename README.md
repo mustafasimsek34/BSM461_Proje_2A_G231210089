@@ -58,17 +58,22 @@ Mevcut Delta tablosundan UI’ı yeniden açmak için `docker compose exec -T sp
 ```powershell
 python araclar/akis_deneyi.py --adet 200 --hiz 50 --kirilma
 powershell -ExecutionPolicy Bypass -File araclar/delta_deneyi.ps1
+python analiz/olcumleri_birlestir.py
 ```
 
-Akış deneyi her koşul için ayrı bir Kafka konusu, MongoDB veritabanı, Spark kapsayıcısı ve checkpoint açar. `--kirilma` yerel Kafka servisini geçici olarak durdurur ve yeniden başlatır. Deney günlükleri ve JSON ölçümleri `kanit/akis-deneyleri/` içine yazılır. Delta deneyi `tablolar/atomiklik-deneyi/` altında yeni bir yol seçer, iki sürüm yazar, üçüncü yazmayı Parquet nesnesi oluştuktan sonra keser ve yeni Spark süreciyle iki sürümü doğrular.
+Akış deneyi %5 ve %30 geç olay koşullarını aynı yükte ölçer. Her koşul için ayrı bir Kafka konusu, MongoDB veritabanı, Spark kapsayıcısı ve checkpoint açar. `--kirilma` yerel Kafka servisini geçici olarak durdurur ve yeniden başlatır. Deney günlükleri ve JSON ölçümleri `kanit/akis-deneyleri/` içine yazılır.
+
+Delta deneyinden önce toplu hattı **3.000.000 ham satır** ile çalıştırın. Deney, `tablolar/satis` tablosundan en az bir milyon temiz satış satırı alır. `tablolar/atomiklik-deneyi/` altında iki sürüm yazar ve aynı veri hacmindeki üçüncü yazmayı Parquet nesneleri oluşunca, commit öncesinde keser. Yeni Spark süreci iki Delta sürümünü ve fiziksel Parquet sayısını doğrular. Son komut, toplu işin CSV’sine akış, servis, Delta ve Spark UI ölçümlerini ekler.
 
 ## Tasarım ve teslim
 
 - [Mimari, garanti tablosu, ölçek hesabı ve deney yöntemi](analiz/tasarim.md)
-- [Akış gecikmesi, tekrar, bölümleme ve Kafka toparlanma sonuçları](kanit/akis-deneyleri/20261118-193720-24a1b/sonuc.json)
+- [Akış gecikmesi, tekrar, bölümleme ve Kafka toparlanma sonuçları](kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
 - [Toplu ölçümler](kanit/olcumler.csv), [Spark aşamaları](kanit/spark-ui-asamalar.png) ve [görev süreleri](kanit/spark-ui-gorevler.png)
 - [Kritik stok panosu](kanit/pano.png), [Kafka kesinti günlüğü](kanit/kirilma-deneyi.log) ve [temiz kurulum doğrulaması](kanit/temiz-kurulum.log)
 
 SABİS dosyaları `BSM461_Proje_2A_G231210089.pdf` ve `BSM461_Proje_2A_G231210089_sunum.pdf` adlarıyla üretilir. Ölçümler ve grafikler hazır olduğunda `python analiz/belgeler.py --commit $(git rev-parse teslim)` komutu rapor kapağını teslim etiketiyle eşler. Katkı sayfası, üye adlarını anahtar ve her üye için `katki` ile `onay` alanlarını içeren bir JSON dosyası `--katki` seçeneğiyle verildiğinde doldurulur.
+
+Son teslim kontrolünde kodu en az yazan grup üyesi güncel depoyu boş bir klasöre klonlar. Üstteki kurulum ve canlı hat komutlarıyla üreticiden panoya kadar sonuç gördüğünü doğrular. Raporun katkı sayfasında üç üyenin katkısı ve imzası yer alır.
 
 Compose değişiklikleri arasında sekiz bölümlü satış konusu, Kafka için 30 günlük zaman sınırı, PyMongo kurulu Spark imajı, MongoDB/pano/akış servisleri ve kalıcı checkpoint birimi yer alır. `docker compose --profile servis stop` hizmetleri durdurur ve veriyi korur. `docker compose --profile servis down` birimleri koruyarak kapsayıcıları kaldırır.

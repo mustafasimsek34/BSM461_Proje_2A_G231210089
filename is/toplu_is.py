@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import argparse, csv, os, time, uuid
+from contextlib import redirect_stdout
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType
 from toplu_sorgular import kategori_sorgusu, sehir_sorgusu
@@ -60,11 +61,32 @@ sema = StructType([
     StructField("tur", StringType(), True),
 ])
 
-ham = spark.read.schema(sema).json(HAM)
-ham = ham.withColumn("olay_ts", F.to_timestamp("olay_zamani")).withColumn("tarih", F.to_date("olay_ts"))
+alanlar = F.array(*(F.lit(ad) for ad in sema.fieldNames()))
+ham = (spark.read.text(HAM)
+       .select(F.from_json("value", sema).alias("olay"),
+               F.from_json("value", "map<string,string>").alias("ham_alanlar"))
+       .select("olay.*",
+               F.col("ham_alanlar").isNull().alias("gecersiz_json"),
+               (F.size(F.array_except(alanlar, F.map_keys("ham_alanlar"))) > 0).alias("eksik_alan"),
+               (F.size(F.array_intersect(alanlar, F.map_keys(F.map_filter(
+                   "ham_alanlar", lambda _, deger: deger.isNull())))) > 0).alias("null_alan"),
+               (F.size(F.array_intersect(alanlar, F.map_keys(F.map_filter(
+                   "ham_alanlar", lambda _, deger: F.trim(deger) == "")))) > 0).alias("bos_metin"))
+       .withColumn("olay_ts", F.to_timestamp("olay_zamani"))
+       .withColumn("tarih", F.to_date("olay_ts")))
 ham.cache()
-toplam_ham = ham.count()
+kalite_ozeti = ham.agg(F.count("*").alias("toplam"),
+                      *[F.count_if(ad).alias(ad)
+                        for ad in ("eksik_alan", "null_alan", "bos_metin", "gecersiz_json")]).first()
+toplam_ham = kalite_ozeti["toplam"]
 ekle_olcum("Z2_Format", "JSON_Satir_Sayisi", toplam_ham, "satir", "Ham veri toplam kayit")
+for ad, metrik, aciklama in (
+    ("eksik_alan", "Eksik_Alanli_Kayit", "En az bir beklenen anahtar bulunmuyor"),
+    ("null_alan", "Null_Degerli_Kayit", "En az bir beklenen anahtar açıkça JSON null"),
+    ("bos_metin", "Bos_Metinli_Kayit", "En az bir beklenen alan boş metin"),
+    ("gecersiz_json", "Gecersiz_JSON_Kayit", "JSON nesnesine ayrıştırılamayan satır"),
+):
+    ekle_olcum("Z10_Kalite", metrik, kalite_ozeti[ad], "satir", aciklama)
 
 # 2. Kirli Veri Analizi ve Temizleme (Z10)
 gecerlilik = F.coalesce(
@@ -76,16 +98,16 @@ gecerlilik = F.coalesce(
 )
 eksik_null = ham.filter(~gecerlilik)
 kirli_sayisi = eksik_null.count()
-eksik_null.write.format("delta").mode("overwrite").save(KARANTINA)
+eksik_null.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(KARANTINA)
 
-gecerli = ham.filter(gecerlilik)
+gecerli = ham.filter(gecerlilik).select(*sema.fieldNames(), "olay_ts", "tarih")
 gecerli_sayisi = gecerli.count()
 temiz = gecerli.dropDuplicates(["siparis_id"]).cache()
 temiz_sayisi = temiz.count()
 tekrar_sayisi = gecerli_sayisi - temiz_sayisi
 assert toplam_ham == kirli_sayisi + tekrar_sayisi + temiz_sayisi
 
-ekle_olcum("Z10_Kalite", "Kirli_Eksik_Kayit", kirli_sayisi, "adet", "Null veya <=0 degerli kayitlar")
+ekle_olcum("Z10_Kalite", "Kirli_Eksik_Kayit", kirli_sayisi, "adet", "Karantinaya ayrılan benzersiz ham satır sayısı")
 ekle_olcum("Z10_Kalite", "Tekrar_Eden_Kayit", tekrar_sayisi, "adet", "Ayni siparis_id tekrari")
 ekle_olcum("Z10_Kalite", "Temiz_Kayit_Sayisi", temiz_sayisi, "adet", "Analize giren net kayit")
 
@@ -204,10 +226,12 @@ def df_to_csv(df, dosya_yolu):
         for r in satirlar:
             yazici.writerow([r[c] for c in df.columns])
 
-# Explain çıktısını kanit/explain-1.txt dosyasına kaydet
-explain_metni = s1_opt._jdf.queryExecution().simpleString()
-with open(os.path.join(a.kanit, "explain-1.txt"), "w", encoding="utf-8") as f:
-    f.write(explain_metni)
+def explain_kaydet(df, ad):
+    with open(os.path.join(a.kanit, ad), "w", encoding="utf-8") as f, redirect_stdout(f):
+        df.explain(mode="formatted")
+
+
+explain_kaydet(s1_opt, "explain-1.txt")
 print("\n--- TOPLU SORGU 1: KATEGORİ BAZLI CİRO VE İADE ORANI ---")
 s1_opt.show(truncate=False)
 df_to_csv(s1_opt, os.path.join(a.kanit, "sonuc_kategori.csv"))
@@ -217,8 +241,7 @@ s2 = sehir_sorgusu(tablo, magazalar)
 print("\n--- TOPLU SORGU 2: ŞEHİR VE GÜNLÜK SATIŞ PERFORMANSI ---")
 s2.show(15, truncate=False)
 df_to_csv(s2, os.path.join(a.kanit, "sonuc_sehir_gunluk.csv"))
-with open(os.path.join(a.kanit, "explain-2.txt"), "w", encoding="utf-8") as f:
-    f.write(s2._jdf.queryExecution().simpleString())
+explain_kaydet(s2, "explain-2.txt")
 
 # Tüm ölçümleri kanit/olcumler.csv dosyasına yaz
 with open(os.path.join(a.kanit, "olcumler.csv"), "w", newline="", encoding="utf-8") as f:

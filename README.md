@@ -68,11 +68,21 @@ Delta deneyinden önce toplu hattı **3.000.000 ham satır** ile çalıştırın
 ## Tasarım ve teslim
 
 - [Mimari, garanti tablosu, ölçek hesabı ve deney yöntemi](analiz/tasarim.md)
-- [Akış gecikmesi, tekrar, bölümleme ve Kafka toparlanma sonuçları](kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
+- [50 olay/s ile son tamamlanmış akış, bölümleme ve Kafka toparlanma deneyi](kanit/kendi-testim/akis-20261119-000304/20261119-000304-916aa/sonuc.json)
 - [Toplu ölçümler](kanit/olcumler.csv), [Spark aşamaları](kanit/spark-ui-asamalar.png) ve [görev süreleri](kanit/spark-ui-gorevler.png)
 - [Kritik stok panosu](kanit/pano.png), [Kafka kesinti günlüğü](kanit/kirilma-deneyi.log) ve [temiz kurulum doğrulaması](kanit/temiz-kurulum.log)
 
-SABİS dosyaları `BSM461_Proje_2A_G231210089.pdf` ve `BSM461_Proje_2A_G231210089_sunum.pdf` adlarıyla üretilir. Ölçümler ve grafikler hazır olduğunda `python analiz/belgeler.py --commit $(git rev-parse teslim)` komutu rapor kapağını teslim etiketiyle eşler. Katkı sayfası, üye adlarını anahtar ve her üye için `katki` ile `onay` alanlarını içeren bir JSON dosyası `--katki` seçeneğiyle verildiğinde doldurulur.
+SABİS’e bir üye iki PDF yükler. Raporun adı `BSM461_Proje_2A_G231210089.pdf`, sunumun adı `BSM461_Proje_2A_G231210089_sunum.pdf`. Katkı beyanı raporun son sayfasındadır. Üye sorumlulukları ve bildirilen onaylar `analiz/katki.json` dosyasından gelir.
+
+Teslim ölçümleri üç ayrı deneye dayanır. Son toplu koşunun ölçümünde 3.000.000 ham satır ve üç JSON okumasının medyanı 5,8292 s bulunmuştur. Akış koşusunun kimliği `20261119-000304-916aa`. Delta atomiklik kanıtı `delta-20261118-233110-560cd2.log` dosyasıdır. Daha sonraki `delta-20261119-002530-05b64d.log` yalnızca başlatma çıktısı içerir. Spark UI görselleri ayrı bir Spark oturumundan alınmıştır. Önceki toplu iş günlüğü ve eski akış günlükleri geçmiş koşulara aittir. 12.000 olay/s ortalama ve 96.000 olay/s tepe, kapasite hesabının girdileridir.
+
+`teslim` etiketi kodu, kanıtları, sunumu ve raporu üreten kaynakları sabitler. Rapor kapağı bu commit’in tam kimliğini içerdiği için son PDF, etiket oluşturulduktan sonra üretilir. Etiketli sürümü yeniden üretmek için depo kökünde aşağıdaki komutları çalıştırın.
+
+```powershell
+python analiz/olcumleri_birlestir.py
+python analiz/grafikler.py
+python analiz/belgeler.py --commit (git rev-parse teslim)
+```
 
 Son teslim kontrolünde kodu en az yazan grup üyesi güncel depoyu boş bir klasöre klonlar. Üstteki kurulum ve canlı hat komutlarıyla üreticiden panoya kadar sonuç gördüğünü doğrular. Raporun katkı sayfasında üç üyenin katkısı ve imzası yer alır.
 

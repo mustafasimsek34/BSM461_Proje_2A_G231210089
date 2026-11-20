@@ -18,13 +18,13 @@
 
 Senaryo 12.000 olay/s ortalama, 96.000 olay/s tepe ve 30 gün saklama ister. Ham depolama ortalama hızla ve kapasite rezerviyle, Kafka alımı ve akış işleme 8 katlık tepenin yaratacağı gecikmeyle boyutlandırılır. Formül `ortalama olay/s × ortalama bayt × 86.400 × 30`. Spark işi örnek JSONL nesnelerinin toplam baytını satır sayısına böler. Ham JSONL ve Kafka olayının boyutları ayrı değerlendirilir. Canlı üreticide oturum kimliği eklenmesi, sıkıştırma ve Kafka zarfı bayt miktarını etkiler.
 
-Aşağıdaki hesapta **154,21 bayt/olay**, 14 JSONL nesnesindeki 462.631.150 baytın 3.000.000 satıra bölümüdür. Hız ve kapasite ondalık birimdedir. Kafka RF=3 sütunu, aynı ham baytla sıkıştırma öncesi kaba kapasiteyi gösterir. Zstd tahmini, ayrı biçim deneyindeki 42.757.468 / 421.999.441 bayt oranını kullanır. [Toplu ölçümler](../kanit/olcumler.csv)
+Aşağıdaki hesapta **154,21 bayt/olay**, 14 JSONL nesnesindeki 462.631.139 baytın 3.000.000 satıra bölümüdür. Hız ve kapasite ondalık birimdedir. Kafka RF=3 sütunu, aynı ham baytla sıkıştırma öncesi kaba kapasiteyi gösterir. Zstd tahmini, ayrı biçim deneyindeki 42.596.976 / 421.999.430 bayt oranını kullanır. [Toplu ölçümler](../kanit/olcumler.csv)
 
 | Yük | Ortalama / tepe (olay/s) | Ortalama / tepe giriş (MB/s) | 30 gün ham (TB) | Zstd tek kopya (TB) | Kafka RF=3 kaba (TB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1× | 12.000 / 96.000 | 1,85 / 14,80 | 4,80 | 0,49 | 14,39 |
-| 10× | 120.000 / 960.000 | 18,51 / 148,04 | 47,97 | 4,86 | 143,90 |
-| 100× | 1.200.000 / 9.600.000 | 185,05 / 1.480,42 | 479,65 | 48,60 | 1.438,96 |
+| 1× | 12.000 / 96.000 | 1,85 / 14,80 | 4,80 | 0,48 | 14,39 |
+| 10× | 120.000 / 960.000 | 18,51 / 148,04 | 47,97 | 4,84 | 143,90 |
+| 100× | 1.200.000 / 9.600.000 | 185,05 / 1.480,42 | 479,65 | 48,42 | 1.438,96 |
 
 Tek makine deney ortamı birkaç milyon satır içindir. Senaryoda ilk aday darboğaz, olayları Python sürücüsünden geçirip tek MongoDB’ye yazan akış işidir. 10× yükte bölüm sayısı ölçülen bölüm kapasitesi, tepe ve gecikme payıyla yeniden belirlenir. Spark işleyicileri ve nesne deposu dağıtılır, Mongo yazıları shard ve ön toplulaştırma üzerinden paralelleştirilir. 100× yükte kapasiteyi raf ve bölgeler arasında dağıtmak, sıcak ürünleri kovalara bölüp ikinci aşamada birleştirmek, nesne saklama sınıfları ve geri basınç sınırları gerekir. Bunlar kapasite tasarımıdır. Mevcut kanıtlar yerel deneyi kapsar.
 
@@ -32,7 +32,7 @@ Tek makine deney ortamı birkaç milyon satır içindir. Senaryoda ilk aday darb
 
 JSONL, Parquet Snappy, Zstd ve Gzip aynı temiz kayıt ve aynı yedi sütunla yazılır. Okuma sorgusu tüm biçimlerde `COUNT(*)` ve `SUM(adet)` döndürür. Spark önbelleği temizlenir, ölçümsüz bir ısınma turu yapılır, sıra tekrarlar arasında döndürülür. Sistem ve nesne istemcisinin önbelleği süreç içinde sıcak kalabilir. Ölçüm çoklu tekrar ve dosya baytıyla birlikte değerlendirilir.
 
-Üç turda tüm biçimler 2.988.033 satır ve 28.124.687 adet döndürdü. Okuma medyanı JSON’da 8,184 s, Snappy’de 0,822 s, Zstd’de 0,653 s ve Gzip’te 0,612 s. Zstd, ölçülen üç kodek arasında en hızlı yazımı sağladı. Ana tarih bölümlü çıktının varsayılanı kitteki Snappy. Bu çıktı 112 dosya ve dosya başına ortalama 765.008 bayt üretti. Ölçüm sırasındaki Docker ortamı 8 vCPU ve 7,66 GiB belleğe sahipti. Akış deneyleri aynı makinede kısmen eşzamanlı çalıştı. [Ölçümler](../kanit/olcumler.csv)
+Üç turda tüm biçimler 2.988.033 satır ve 28.124.599 adet döndürdü. Okuma medyanı JSON’da 5,8292 s, Snappy’de 0,5922 s, Zstd’de 0,4002 s ve Gzip’te 0,4915 s. Zstd, ölçülen üç kodek arasında en hızlı yazımı sağladı. Ana tarih bölümlü çıktının varsayılanı kitteki Snappy. Bu çıktı 112 dosya ve dosya başına ortalama 765.059 bayt üretti. Ölçüm sırasındaki Docker ortamı 8 vCPU ve 7,66 GiB belleğe sahipti. [Ölçümler](../kanit/olcumler.csv)
 
 Ham nesneler `ham/satis/tarih=…/`, Parquet `islenmis/satis/tarih=…/` ve analitik Delta `tablolar/satis` altındadır. Tarih filtresi ilgili bölümleri seçebilir. Çok sayıda küçük nesne, S3 liste ve açma çağrılarını büyütür. Aynı tarih içindeki Parquet dosyaları ortalama boyut ve iş paralelliği elverdiğinde birleşebilir. S3'te dizin yeniden adlandırma taşımaya benzer kopyala/sil adımlarına dönüşebilir. Delta okuyucusu görünürlüğü işlem günlüğünden alır. Kapsam, yerel S3 uyumlu depoda tek Delta yazıcısını içerir.
 
@@ -48,11 +48,11 @@ Ciro, Türkiye günü başına artımlı bir takvim penceresi. Stok, ürün baş
 
 | Watermark | Geç olay oranı | Gönderilen / geç / kabul / atılan | Kayıp | En yavaş MongoDB görünürlüğü |
 | --- | ---: | --- | ---: | ---: |
-| 1 dk | %5 | 200 / 10 / 193 / 7 | %3,5 | 12,867 s |
-| 2 dk | %5 | 200 / 10 / 199 / 1 | %0,5 | 12,677 s |
-| 2 dk | %30 | 200 / 60 / 199 / 1 | %0,5 | 12,430 s |
+| 1 dk | %5 | 200 / 10 / 193 / 7 | %3,5 | 9,845 s |
+| 2 dk | %5 | 200 / 10 / 199 / 1 | %0,5 | 8,042 s |
+| 2 dk | %30 | 200 / 60 / 199 / 1 | %0,5 | 10,211 s |
 
-İki dakika, 50 olay/s hızındaki senaryo örneğinde %1 kayıp ve 30 saniye görünürlük hedeflerini karşıladı. Aynı deneyde Kafka bölüm başına en yoğun/ortalama oranı, ürün anahtarındaki 3,20’den sipariş kimliğinde 1,03’e düştü. [Akış sonuçları](../kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
+İki dakika, 50 olay/s hızındaki senaryo örneğinde %1 kayıp ve 30 saniye görünürlük hedeflerini karşıladı. Aynı deneyde Kafka bölüm başına en yoğun/ortalama oranı, ürün anahtarındaki 3,20’den sipariş kimliğinde 1,03’e düştü. [Akış sonuçları](../kanit/kendi-testim/akis-20261119-000304/20261119-000304-916aa/sonuc.json)
 
 Kafka → Spark okuma ve MongoDB yazma Spark ofset commit edilmeden tekrar denenebilir. Olay defterinin benzersiz `_id` alanı aynı olayın ikinci kez kabulünü önler. Önceden kısmen yazılmış aynı batch, defterdeki batch kimliğinden yeniden hesaplanır. Ciro ve stok belgesinin artışı ve `son_batch` alanı aynı atomik MongoDB güncellemesindedir. Çökme halinde kabul edilen olayların sonuç etkisi tekilleşir. Farklı belgeler ve koleksiyonlar kısa süreli farklı batch'leri gösterebilir. MongoDB birimiyle Spark checkpoint birlikte saklanır ve tek yazıcıyla kullanılır.
 
@@ -66,7 +66,7 @@ Kafka → Spark okuma ve MongoDB yazma Spark ofset commit edilmeden tekrar denen
 
 MongoDB'de `ciro._id=gün|şehir` ve `stok._id=ürün` modelinin belgeleri, panonun ihtiyacı olan alanları gömer. Bir günün şehirleri `{tarih:1, ciro_kurus:-1, sehir:1}` ile, `stok ≤ 20` aralığı `{stok:1, _id:1}` ile taranır. Pano her ikisini 5 saniyede bir ister. MongoDB bu iki sorguya doğrudan bileşik indeks kullanır. Redis ile benzer okuma için sıralı kümeler ve ayrıca zaman/kalıcılık yönetimi gerekir. Yerel p99 deneyi, ölçüm dışı ısınma sonrasında her sorguyu 200 defa sürücüden çalıştırır. Hedef p99 en çok 50 ms. Üretimde `tarih` tek başına shard anahtarı olursa bugünün ciro yazıları tek shard'da yoğunlaşır. Olay defteri kimliği hash ile dağıtılabilir, çok sıcak ciro veya stok belgeleri kovalara bölünüp birleşik görünüm oluşturabilir.
 
-Yerel p99 şehir sorgusunda 6,351 ms, kritik stok sorgusunda 12,813 ms ölçüldü. Bu değerler 50 ms hedefinin altındadır. Stok testi ürünü 150 adetten 19’a indirdi. İki Kafka kopyası tek satış etkisi yarattı. Sonraki iade ve stok girişi, üçer adet ekleyerek stoğu 25’e çıkardı. [Akış sonuçları](../kanit/akis-deneyleri/20261118-232002-195f7/sonuc.json)
+Yerel p99 şehir sorgusunda 12,689 ms, kritik stok sorgusunda 3,200 ms ölçüldü. Bu değerler 50 ms hedefinin altındadır. Stok testi ürünü 150 adetten 19’a indirdi. İki Kafka kopyası tek satış etkisi yarattı. Sonraki iade ve stok girişi, üçer adet ekleyerek stoğu 25’e çıkardı. [Akış sonuçları](../kanit/kendi-testim/akis-20261119-000304/20261119-000304-916aa/sonuc.json)
 
 ## Z10 · Kalite, veri sözlüğü ve KVKK
 

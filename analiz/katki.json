@@ -1,0 +1,15 @@
+{
+  "aciklama": "Grubun beyanına göre üç üye proje sorumluluğunu eşit paylaştı. Aşağıdaki işler ve her üyenin onayı grup adına teyit edildi.",
+  "Salim Serhat Polat": {
+    "katki": "Kafka bölüm anahtarını ve olay dağılımını inceledi. Spark akışında watermark, geç olay ve tekrar denetimi üzerinde çalıştı.",
+    "onay": "Onay bildirildi"
+  },
+  "Mustafa Şimşek": {
+    "katki": "Spark toplu analizlerini hazırladı. JSON ve Parquet ölçümlerini karşılaştırdı, Delta sürüm ve atomiklik deneyleri üzerinde çalıştı.",
+    "onay": "Onay bildirildi"
+  },
+  "Sedat Mert": {
+    "katki": "MongoDB’de ciro ve stok görünümleri ile panoyu hazırladı. Sorgu gecikmelerini ve kesinti sonrası sonuçları doğruladı.",
+    "onay": "Onay bildirildi"
+  }
+}

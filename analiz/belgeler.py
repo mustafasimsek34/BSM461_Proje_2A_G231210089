@@ -64,7 +64,7 @@ def grafik(yol, genislik, azami_yukseklik=None):
 def altbilgi(tuval, belge):
     geni, _ = belge.pagesize
     tuval.setFillColor(MAVI)
-    tuval.setFont("DejaVuSans", 9)
+    tuval.setFont("DejaVuSans", 11)
     tuval.drawString(belge.leftMargin, 1.1 * cm, "BSM 461  /  2A  /  G231210089")
     tuval.drawRightString(geni - belge.rightMargin, 1.1 * cm, str(belge.page))
 
@@ -76,27 +76,22 @@ def uret(a):
 
     olcum = lambda ad: toplu[ad]["Deger"]
     guncel_toplu = "JSON_1" in toplu
-    akis = {}
-    akis_yolu = a.akis
-    if akis_yolu is None:
-        adlar = sorted((k / "akis-deneyleri").glob("*/sonuc.json"), reverse=True)
-        akis_yolu = next((y for y in adlar if len(json.loads(y.read_text(encoding="utf-8")).get("deneyler", [])) == 3),
-                         adlar[0] if adlar else None)
-    if akis_yolu:
-        akis = json.loads(akis_yolu.read_text(encoding="utf-8"))
+    if not guncel_toplu:
+        raise ValueError("Rapor için aynı sorguyla alınan JSON ve Parquet ölçümleri gerekli.")
+    if "2dk_5yuzde_alinan" not in toplu:
+        raise ValueError("Önce analiz/olcumleri_birlestir.py çalıştırılmalı.")
+    akis_yolu = k / toplu["2dk_5yuzde_alinan"]["Aciklama"]
+    if a.akis and a.akis.resolve() != akis_yolu.resolve():
+        raise ValueError("--akis ile seçilen deney, olcumler.csv içindeki akış kaynağıyla uyuşmuyor.")
+    akis = json.loads(akis_yolu.read_text(encoding="utf-8"))
     bulgu = json.loads((k / "analiz-bulgular.json").read_text(encoding="utf-8"))
-    delta = ""
-    for yol in sorted(k.glob("delta-*.log"), reverse=True):
-        log = yol.read_text(encoding="utf-8")
-        son = next((r for r in log.splitlines() if r.startswith('{"yol"') and "delta_guncel" in r), None)
-        if son and "beklenen 91" in log:
-            d = json.loads(son)
-            delta = (f"Delta sürüm 0 {d['v0']:,} satır, sürüm 1 ve güncel okuma {d['v1']:,} satır. "
-                     f"Commit öncesi kesilen yazma {d['dogrudan_parquet'] - d['delta_guncel']:,} satırı "
-                     f"Parquet nesnelerine ekledi. Doğrudan tarama {d['dogrudan_parquet']:,} fiziksel satır gördü. "
-                     f"Kesinti günlüğü {yol.name}.")
-            break
-    katkilar = json.loads(a.katki.read_text(encoding="utf-8-sig")) if a.katki else {}
+    fiziksel = int(olcum("atomiklik_dogrudan_parquet"))
+    guncel = int(olcum("atomiklik_delta_guncel"))
+    delta = (f"Delta sürüm 0 {olcum('atomiklik_v0')} satır, sürüm 1 {olcum('atomiklik_v1')} satır, "
+             f"güncel okuma {guncel} satır. Commit öncesi kesilen yazma {fiziksel - guncel} satırı "
+             f"Parquet nesnelerine ekledi. Doğrudan tarama {fiziksel} fiziksel satır gördü. "
+             f"Kesinti günlüğü {toplu['atomiklik_delta_guncel']['Aciklama']}.")
+    katkilar = json.loads(a.katki.read_text(encoding="utf-8-sig"))
     if a.commit and not re.fullmatch(r"[0-9a-f]{40}", a.commit):
         raise ValueError("--commit tam Git kimliği olmalı")
     a.cikti.mkdir(parents=True, exist_ok=True)
@@ -110,7 +105,7 @@ def uret(a):
              yazi("Salim Serhat Polat (G231210089) · Mustafa Şimşek (B241210383) · Sedat Mert (G231210383)"),
              Paragraph(f'Depo  <link href="{DEPO}">{DEPO}</link>', GOVDE),
              yazi("Teslim commit’i  " + (a.commit or "Henüz sabitlenmedi")),
-             yazi("Senaryo kartı", BASLIK),
+             yazi("Tablo 1 · Gruba ait senaryo kartı", BASLIK),
              tablo([["Koşul", "Değer"], ["Ortalama ve tepe", "12.000 ve 96.000 olay/s"],
                     ["Uyarı süresi", "En çok 30 s"], ["Geç veri", "Olayların %5’i, en çok 120 s"],
                     ["Geç olay kaybı", "En çok %1"], ["Ham saklama", "30 gün"],
@@ -125,14 +120,16 @@ def uret(a):
           "Akışta hangi şehirler bugün en yüksek brüt satış cirosuna ulaştı? Başlangıç stoğu ve hareketler sonrası hangi ürünler 20 adet veya altına indi?",
           "Toplu analizde hangi kategoriler yüksek ciro veya iade oranı üretti? Cirosu en yüksek şehirlerin günlük satış seyri nasıl değişti?",
           bulgu["kategori"], bulgu["sehir"],
-          ("Yerel akış deneyleri, karar bölümlerinde geç olay kaybı ve gecikme ile sayısallaştırıldı."
-           if akis.get("deneyler") else "Akış hedeflerinin sayısal değerlendirmesi saha deneyine bağlıdır."))
+          f"Kafka ve Spark yerel olayları MongoDB’ye aktardı. %5 geç olay ve iki dakikalık watermark ile "
+          f"{olcum('2dk_5yuzde_gonderilen')} olayın {olcum('2dk_5yuzde_alinan')} tanesi işlendi. "
+          f"Sonucun depoda görünmesi en fazla {olcum('2dk_5yuzde_olaydan_mongo_en_yavas_s')} saniye sürdü.")
     bolum("3 · Mimari ve garantiler")
     sayfa += [grafik(k / "mimari.png", W * .89), yazi("Şekil 1 · Yerel çalışma mimarisi", ALT),
-              yazi("Tablo 1 · Yerel bağlantı garantileri", ALT),
+              yazi("Tablo 2 · Yerel bağlantı garantileri", ALT),
               tablo([["Bağlantı", "Yerelde kopya ve sıra", "Kesintide davranış"],
                      ["Üretici → Kafka", "RF=1. Bölümün ofset sırası.", "Broker’a erişilemiyorsa onay yok."],
                      ["Kafka → Spark", "1 checkpoint. Tek grup ilerlemesi.", "Aynı checkpoint ve kalıcı birimle devam."],
+                     ["Üretici → S3", "1 nesne kopyası. Ham dosyalar güne göre yazılır.", "Yükleme hatası üretimi durdurur. Önceki nesneler görünür kalır."],
                      ["S3 → Spark akış/toplu", "1 nesne kopyası. Boyutlar iş başında okunur.", "S3 okuma hatası işi durdurur."],
                      ["Spark → Parquet/Delta", "1 nesne kopyası. Delta log sürümü.", "Yayımlanmamış Delta sürümü görünmez."],
                      ["Spark → MongoDB", "1 düğüm. Olay _id ve sonuç batch koşulu.", "Yarım grup sonraki başlangıçta yeniden uygulanır."],
@@ -159,11 +156,14 @@ def uret(a):
           "Ölçümden önce Spark önbelleği temizlenir. Isınma turundan sonra format sırası döndürülür.")
     if guncel_toplu:
         satirlar = [["Biçim", "Bayt", "Süreler (s) ve medyan"]]
+        medyanlar = {}
         for ad in ["JSON", "Parquet_snappy", "Parquet_zstd", "Parquet_gzip"]:
             sureler = [float(olcum(key)) for key in toplu if key.startswith(f"{ad}_") and key.rsplit("_", 1)[-1].isdigit()]
             boyut = olcum("Kontrol_JSON_Boyut" if ad == "JSON" else f"{ad}_Boyut")
-            satirlar.append([ad, boyut, f"{', '.join(map(str, sureler))} · {median(sureler):.3f}"])
-        sayfa.extend([tablo(satirlar, [W * .29, W * .25, W * .46]), yazi("Tablo 2 · Aynı Spark sorgusu", ALT)])
+            medyanlar[ad] = f"{median(sureler):.4f}".replace(".", ",")
+            satirlar.append([ad, boyut, " / ".join(f"{s:.4f}".replace(".", ",") for s in sureler)
+                             + " · " + medyanlar[ad]])
+        sayfa.extend([tablo(satirlar, [W * .29, W * .25, W * .46]), yazi("Tablo 3 · Aynı Spark sorgusu", ALT)])
         oran = int(olcum("Parquet_zstd_Boyut")) / int(olcum("Kontrol_JSON_Boyut"))
         sayfa.append(yazi(f"Zstd oranı %{oran * 100:.1f} ve 1× yükte tek kopya tahmini {ham_tb * oran:.2f} TB. "
                           f"Ayrı Delta deneyinde sürüm 0’da {olcum('Surum_0_Satir')}, sürüm 1’de "
@@ -216,13 +216,14 @@ def uret(a):
         makine = akis["docker"]
         sayfa.append(yazi(f"Deney ortamı {akis['makine']}, Docker {makine['surum']}, {makine['cpu']} vCPU, "
                           f"{makine['bellek_bayt'] / 2**30:.2f} GiB. Üretim hızı {akis['olay_saniye']} olay/s. "
-                          "Bu teslimde akış ve toplu deneylerin bir bölümü aynı makinede eşzamanlı yürüdü."))
+                          "Her geç veri koşulunda bir kısa seri ölçüldü. 12.000 olay/s ortalama ve "
+                          "96.000 olay/s tepe yalnızca mimari boyutlandırmada kullanıldı."))
         satirlar = [["Watermark / geç oranı", "Gönderilen / işlenen / atılan", "Uçtan MongoDB’ye p99 / max (s)"]]
         for d in akis["deneyler"]:
             satirlar.append([f"{d['watermark_dakika']} dk / %{d['gec_orani_yuzde']}",
                              f"{d['gonderilen']} / {d['alinan']} / {d['gec_atilan']}",
                              f"{d['olaydan_mongo_p99_s']} / {d['olaydan_mongo_en_yavas_s']}"])
-        sayfa.extend([tablo(satirlar, [W * .30, W * .32, W * .38]), yazi("Tablo 3 · Geç olay ve MongoDB’ye varış", ALT)])
+        sayfa.extend([tablo(satirlar, [W * .30, W * .32, W * .38]), yazi("Tablo 4 · Geç olay ve MongoDB’ye varış", ALT)])
         normal = next((d for d in akis["deneyler"] if d["watermark_dakika"] == 2 and d["gec_orani_yuzde"] == 5), None)
         if normal:
             oran = normal["toplam_kayip"] / normal["gonderilen"] * 100
@@ -241,7 +242,7 @@ def uret(a):
           "okuyabildiği ve batch güncellemeleri aynı belgede koşullu uygulanabildiği için MongoDB seçildi.")
     q = akis.get("kural_ve_gecikme", {})
     p99 = q.get("mongo_p99_ms", {})
-    sayfa.extend([yazi("Tablo 4 · Panonun erişim desenleri", ALT),
+    sayfa.extend([yazi("Tablo 5 · Panonun erişim desenleri", ALT),
                   tablo([["Pano sorgusu", "Sıklık", "p99 hedefi", "Yerel p99"],
                          ["Güne göre şehir cirosu, azalan ciro sırası", "5 saniyede bir", "≤50 ms",
                           f"{p99['sehir']} ms" if "sehir" in p99 else "—"],
@@ -268,7 +269,7 @@ def uret(a):
             if metrik in toplu:
                 kusurlar.append([ad, olcum(metrik), "Karantina"])
         kusurlar.append(["Geçerli sipariş kimliği tekrarı", olcum("Tekrar_Eden_Kayit"), "Tekilleştirme"])
-        sayfa.extend([yazi("Tablo 5 · Ham veri kusurları ve işlem", ALT),
+        sayfa.extend([yazi("Tablo 6 · Ham veri kusurları ve işlem", ALT),
                       tablo(kusurlar, [W * .49, W * .25, W * .26]),
                       yazi("Bir satır birden fazla kusur taşıyabilir. Karantina toplamı her satırı bir kez sayar.")])
     else:
@@ -278,7 +279,7 @@ def uret(a):
               yazi("Şekil 4 · Günlük şehir cirosu", ALT), yazi(bulgu["sehir"]), PageBreak()]
 
     bolum("11 · Bu sistem nerede kırılır? · Z11")
-    sayfa.extend([yazi("Tablo 6 · Kesinti, gözlem ve toparlanma", ALT),
+    sayfa.extend([yazi("Tablo 7 · Kesinti, gözlem ve toparlanma", ALT),
                   tablo([["Tetikleyici", "Gözlem", "Toparlanma"],
                          ["Kafka broker durur", "Üretici teslim zaman aşımı, Spark ofset bekler.",
                           "Broker’ı başlat. Onaysız olayları ilk kimliğiyle yeniden gönder."],
@@ -300,7 +301,7 @@ def uret(a):
                           f"görüldü. Checkpoint kimliği {r['checkpoint_id']}. Ciro ve stok defterle uyumlu."))
     if delta:
         sayfa.append(yazi(delta))
-    sayfa.append(yazi("Kanıtlar  kanit/akis-deneyleri, kanit/delta-*.log ve kanit/spark-ui-*", ALT))
+    sayfa.append(yazi("Kanıtlar  kanit/kirilma-deneyi.log, kanit/olcumler.csv ve bu dosyalarda belirtilen deney günlükleri.", ALT))
     sayfa.append(PageBreak())
     bolum("Kırılma sonrasında işletim",
           "Kafka üretici hatasında onay sayısı ve son hata denetlenir. Spark progress kaydında kaynak ofseti, inputRows "
@@ -321,7 +322,7 @@ def uret(a):
           "Kaynaklar  BSM 461 Dönem Projesi yönergesi, kanit/senaryo.txt, Spark Structured Streaming 3.5 belgeleri, "
           "Delta Lake 3.2.1 TransactionalWrite ve DeltaLog kaynakları. Ayrıntılı bağlantılar analiz/tasarim.md dosyasındadır.")
     bolum("Ek · Olay alanları", "Ortam kontrolü, sorgu planları ve ölçüm tabloları kanit/ dizinindedir.")
-    sayfa.extend([yazi("Tablo 7 · Satış olayı veri sözlüğü", ALT),
+    sayfa.extend([yazi("Tablo 8 · Satış olayı veri sözlüğü", ALT),
                   tablo([["Alan", "Tip", "Örnek", "Anlam"],
                          ["olay_zamani", "ISO 8601", "2026-11-16T10:32:00Z", "Olay zamanı"],
                          ["siparis_id", "Metin", "S000000014", "Sentetik olay kimliği"],
@@ -332,15 +333,16 @@ def uret(a):
     if (k / "ortam.png").is_file():
         sayfa.extend([grafik(k / "ortam.png", W * .83), yazi("Şekil 5 · Başlangıç ortam denetimi", ALT)])
     sayfa.append(PageBreak())
-    bolum("13 · Katkı beyanı",
-          "Üye katkısı ve onay alanları grup tarafından doğrulanarak doldurulur.")
-    katkilar_tablo = [["Üye", "Doğrulanan katkı", "Onay ve imza"]]
+    bolum("13 · Katkı beyanı", katkilar["aciklama"])
+    sayfa.append(yazi("Tablo 9 · Ekipte görev dağılımı ve onay", ALT))
+    katkilar_tablo = [["Üye", "Sorumluluk alanı", "Pay", "Onay"]]
     for uye in ("Salim Serhat Polat", "Mustafa Şimşek", "Sedat Mert"):
-        kayit = katkilar.get(uye, {})
-        onay = kayit.get("onay", "Onay bekleniyor")
-        imza = kayit.get("imza", "İmza ……………")
-        katkilar_tablo.append([uye, kayit.get("katki", "………………………"), f"{onay} · {imza}"])
-    sayfa.append(tablo(katkilar_tablo, [W * .37, W * .36, W * .27]))
+        kayit = katkilar[uye]
+        katkilar_tablo.append([uye, kayit["katki"], "1/3", kayit["onay"]])
+    sayfa.append(tablo(katkilar_tablo, [W * .23, W * .47, W * .09, W * .21]))
+    sayfa.append(yazi("Üye imzaları", BASLIK))
+    for uye in ("Salim Serhat Polat", "Mustafa Şimşek", "Sedat Mert"):
+        sayfa.extend([Spacer(1, .5 * cm), yazi(f"{uye}     __________________________")])
     rapor.build(sayfa, onFirstPage=altbilgi, onLaterPages=altbilgi)
 
     sunum = SimpleDocTemplate(str(a.cikti / f"{AD}_sunum.pdf"), title="BSM 461 · Satış ve stok sunumu",
@@ -356,28 +358,32 @@ def uret(a):
         if gorsel:
             slayt.append(grafik(k / gorsel, 20 * cm, 10.2 * cm))
 
-    slayt_ekle("Gerçek zamanlı satış ve stok", "0:00–2:00 · G231210089 · Mimari", gorsel="mimari.png")
-    slayt_ekle("Kafka bölüm anahtarı", "2:00–3:30 · Birinci karar",
+    slayt_ekle("Gerçek zamanlı satış ve stok", "0:00–2:00 · Mustafa Şimşek · G231210089",
+               (f"Yerel deney {akis['olay_saniye']} olay/s. Mimari hesapta ortalama 12.000, tepe 96.000 olay/s.",),
+               "mimari.png")
+    slayt_ekle("Kafka bölüm anahtarı", "2:00–3:30 · Salim Serhat Polat",
                ("Sekiz bölüm ve siparis_id. Olay kopyaları aynı bölüme yönelir.",
                 "Stok hareketleri kabul edilen olay kümesinden toplandığı için ürün çapında global sıra gerektirmez.")
                + tuple(f"{key} en dolu / ortalama {value['en_yogun_ortalamaya_oran']:.2f} kat."
                        for key, value in akis.get("kafka_bolumleri", {}).items()))
-    slayt_ekle("Geç veri ve yanıt hedefi", "3:30–5:00 · İkinci karar",
+    slayt_ekle("Geç veri ve yanıt hedefi", "3:30–5:00 · Salim Serhat Polat",
                ("Beş saniye tetikleme ve iki dakika watermark. Ciro gün içinde güncellenir.",) +
                tuple(f"{r['watermark_dakika']} dk ve %{r['gec_orani_yuzde']} geç · "
                      f"{r['alinan']}/{r['gonderilen']} işlenen · en yavaş {r['olaydan_mongo_en_yavas_s']} s."
                      for r in akis.get("deneyler", [])))
-    slayt_ekle("Canlı satış ve stok panosu", "5:00–7:00 · Gösterim",
+    slayt_ekle("Canlı satış ve stok panosu", "5:00–7:00 · Sedat Mert",
                ("Şehirlerin günlük cirosu ve kritik stok sıralaması.",
                 "MongoDB’den beş saniyede bir güncellenir."),
                "pano.png" if (k / "pano.png").is_file() else None)
-    slayt_ekle("Broker ve Spark kesintisi", "7:00–9:00 · Kırılma",
+    slayt_ekle("Broker ve Spark kesintisi", "7:00–9:00 · Sedat Mert ve Mustafa Şimşek",
                (("Kafka kapalıyken teslim hatası kaydedildi. Broker açıldıktan sonra yeni satış depoya ulaştı."
                  if akis.get("kafka_toparlanma") else "Kafka kapalıyken teslim hatası ve toparlanma denetlenir."),
                 ("Spark yeniden başladı. Bekleyen satış ciro ve stoğu bir kez değiştirdi."
                  if akis.get("checkpoint_dogrulama") else "Spark checkpoint’inden ofset devamı denetlenir."),
                 "Delta’da Parquet dosyası yazıldıktan sonra commit öncesi kesinti deneyi."))
-    slayt_ekle("Kategori cirosu ve iade oranı", "9:00–10:00 · Bulgular", (bulgu["kategori"],), "analiz-kategori.png")
+    slayt_ekle("Kategori cirosu ve iade oranı", "9:00–10:00 · Mustafa Şimşek",
+               (bulgu["kategori"], f"Aynı toplu sorgunun üç okumada medyanı JSON için {medyanlar['JSON']} s, "
+                f"Parquet Zstd için {medyanlar['Parquet_zstd']} s."), "analiz-kategori.png")
     slayt_ekle("Sorular", "10:00–12:00", (DEPO,))
     sunum.build(slayt, onFirstPage=altbilgi, onLaterPages=altbilgi)
 
@@ -387,6 +393,6 @@ if __name__ == "__main__":
     p.add_argument("--kanit", type=Path, default=Path("kanit"))
     p.add_argument("--cikti", type=Path, default=Path("."))
     p.add_argument("--akis", type=Path)
-    p.add_argument("--katki", type=Path, help="Üyelerin doğrulanmış katkı ve onaylarının JSON dosyası")
+    p.add_argument("--katki", type=Path, default=Path(__file__).with_name("katki.json"))
     p.add_argument("--commit", help="Teslim etiketinin gösterdiği Git commit kimliği")
     uret(p.parse_args())

@@ -1,0 +1,127 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:04:47.961Z", "batchId": 0, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.090711175616836, "durationMs": {"addBatch": 9018, "commitOffsets": 74, "getBatch": 39, "latestOffset": 1016, "queryPlanning": 631, "triggerExecution": 11012, "walCommit": 103}, "eventTime": {"avg": "2026-11-18T21:04:20.988Z", "max": "2026-11-18T21:04:20.988Z", "min": "2026-11-18T21:04:20.988Z", "watermark": "1970-01-01T00:00:00.000Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 1, "numRowsUpdated": 1, "allUpdatesTimeMs": 105, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 799, "memoryUsedBytes": 2184, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1032}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": null, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.090711175616836, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:04:59.018Z", "batchId": 1, "numInputRows": 1, "inputRowsPerSecond": 0.09044044496698923, "processedRowsPerSecond": 0.37037037037037035, "durationMs": {"addBatch": 2305, "commitOffsets": 51, "getBatch": 2, "latestOffset": 12, "queryPlanning": 235, "triggerExecution": 2700, "walCommit": 78}, "eventTime": {"avg": "2026-11-18T21:04:20.989Z", "max": "2026-11-18T21:04:20.989Z", "min": "2026-11-18T21:04:20.989Z", "watermark": "2026-11-18T21:02:20.988Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 2, "numRowsUpdated": 1, "allUpdatesTimeMs": 13, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 413, "memoryUsedBytes": 3872, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 8, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1328}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 1, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "numInputRows": 1, "inputRowsPerSecond": 0.09044044496698923, "processedRowsPerSecond": 0.37037037037037035, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:05:01.719Z", "batchId": 2, "numInputRows": 2, "inputRowsPerSecond": 0.7404664938911514, "processedRowsPerSecond": 0.8547008547008548, "durationMs": {"addBatch": 2135, "commitOffsets": 47, "getBatch": 1, "latestOffset": 10, "queryPlanning": 94, "triggerExecution": 2340, "walCommit": 49}, "eventTime": {"avg": "2026-11-18T21:04:21.988Z", "max": "2026-11-18T21:04:21.988Z", "min": "2026-11-18T21:04:21.988Z", "watermark": "2026-11-18T21:02:20.989Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 4, "numRowsUpdated": 2, "allUpdatesTimeMs": 28, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 457, "memoryUsedBytes": 4400, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 16, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 1712}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 0, "6": 0, "0": 0}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 1, "6": 1, "0": 0}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 1, "6": 1, "0": 0}}, "numInputRows": 2, "inputRowsPerSecond": 0.7404664938911514, "processedRowsPerSecond": 0.8547008547008548, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:05:05.000Z", "batchId": 3, "numInputRows": 164, "inputRowsPerSecond": 49.98476074367571, "processedRowsPerSecond": 35.42116630669547, "durationMs": {"addBatch": 4393, "commitOffsets": 52, "getBatch": 1, "latestOffset": 10, "queryPlanning": 114, "triggerExecution": 4630, "walCommit": 54}, "eventTime": {"avg": "2026-11-18T21:04:18.768Z", "max": "2026-11-18T21:04:21.988Z", "min": "2026-11-18T21:02:40.988Z", "watermark": "2026-11-18T21:02:21.988Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 168, "numRowsUpdated": 164, "allUpdatesTimeMs": 168, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 343, "memoryUsedBytes": 37168, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 24, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 34416}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 2, "5": 0, "4": 0, "7": 0, "1": 0, "3": 1, "6": 1, "0": 0}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 22, "5": 24, "4": 13, "7": 21, "1": 13, "3": 22, "6": 28, "0": 25}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 22, "5": 24, "4": 13, "7": 21, "1": 13, "3": 22, "6": 28, "0": 25}}, "numInputRows": 164, "inputRowsPerSecond": 49.98476074367571, "processedRowsPerSecond": 35.42116630669547, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:05:10.000Z", "batchId": 4, "numInputRows": 51, "inputRowsPerSecond": 10.2, "processedRowsPerSecond": 16.574585635359117, "durationMs": {"addBatch": 2819, "commitOffsets": 84, "getBatch": 1, "latestOffset": 9, "queryPlanning": 107, "triggerExecution": 3077, "walCommit": 52}, "eventTime": {"avg": "2026-11-18T21:04:17.772Z", "max": "2026-11-18T21:04:22.988Z", "min": "2026-11-18T21:02:20.988Z", "watermark": "2026-11-18T21:02:21.988Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 218, "numRowsUpdated": 50, "allUpdatesTimeMs": 248, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 741, "memoryUsedBytes": 55024, "numRowsDroppedByWatermark": 1, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 32, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 45808}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 22, "5": 24, "4": 13, "7": 21, "1": 13, "3": 22, "6": 28, "0": 25}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "numInputRows": 51, "inputRowsPerSecond": 10.2, "processedRowsPerSecond": 16.574585635359117, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:05:20.000Z", "batchId": 6, "numInputRows": 2, "inputRowsPerSecond": 0.4, "processedRowsPerSecond": 0.9689922480620154, "durationMs": {"addBatch": 1852, "commitOffsets": 43, "getBatch": 1, "latestOffset": 11, "queryPlanning": 100, "triggerExecution": 2064, "walCommit": 52}, "eventTime": {"avg": "2026-11-18T21:05:14.448Z", "max": "2026-11-18T21:05:14.448Z", "min": "2026-11-18T21:05:14.448Z", "watermark": "2026-11-18T21:02:22.988Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 219, "numRowsUpdated": 1, "allUpdatesTimeMs": 8, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 366, "memoryUsedBytes": 60136, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 48, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 1, "stateOnCurrentVersionSizeBytes": 46760}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 31, "0": 31}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "numInputRows": 2, "inputRowsPerSecond": 0.4, "processedRowsPerSecond": 0.9689922480620154, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "61f32dde-4811-49b1-aedc-daf32624bc4c", "name": null, "timestamp": "2026-11-18T21:05:25.004Z", "batchId": 7, "numInputRows": 1, "inputRowsPerSecond": 0.19984012789768188, "processedRowsPerSecond": 0.3698224852071006, "durationMs": {"addBatch": 2331, "commitOffsets": 66, "getBatch": 1, "latestOffset": 11, "queryPlanning": 190, "triggerExecution": 2704, "walCommit": 96}, "eventTime": {"avg": "2026-11-18T21:05:22.124Z", "max": "2026-11-18T21:05:22.124Z", "min": "2026-11-18T21:05:22.124Z", "watermark": "2026-11-18T21:03:14.448Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 220, "numRowsUpdated": 1, "allUpdatesTimeMs": 14, "numRowsRemoved": 0, "allRemovalsTimeMs": 0, "commitTimeMs": 566, "memoryUsedBytes": 60352, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 56, "loadedMapCacheMissCount": 0, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 46944}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 31}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 32}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 33, "0": 32}}, "numInputRows": 1, "inputRowsPerSecond": 0.19984012789768188, "processedRowsPerSecond": 0.3698224852071006, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+SPARK_PROGRESS {"id": "696e591e-ccc1-4d26-b1ff-ce4815ad17ae", "runId": "2da70213-36fb-43ce-946f-71fcf254fe86", "name": null, "timestamp": "2026-11-18T21:06:05.533Z", "batchId": 9, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12737230925996687, "durationMs": {"addBatch": 6258, "commitOffsets": 70, "getBatch": 4, "latestOffset": 794, "queryPlanning": 529, "triggerExecution": 7849, "walCommit": 76}, "eventTime": {"avg": "2026-11-18T21:05:34.826Z", "max": "2026-11-18T21:05:34.826Z", "min": "2026-11-18T21:05:34.826Z", "watermark": "2026-11-18T21:03:27.750Z"}, "stateOperators": [{"operatorName": "dedupeWithinWatermark", "numRowsTotal": 222, "numRowsUpdated": 1, "allUpdatesTimeMs": 139, "numRowsRemoved": 0, "allRemovalsTimeMs": 2, "commitTimeMs": 916, "memoryUsedBytes": 58744, "numRowsDroppedByWatermark": 0, "numShufflePartitions": 8, "numStateStoreInstances": 8, "customMetrics": {"loadedMapCacheHitCount": 0, "loadedMapCacheMissCount": 8, "numDroppedDuplicateRows": 0, "stateOnCurrentVersionSizeBytes": 47320}}], "sources": [{"description": "KafkaV2[Subscribe[deney-20261119-000304-916aa-1]]", "startOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 23, "3": 26, "6": 34, "0": 32}}, "endOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 24, "3": 26, "6": 34, "0": 32}}, "latestOffset": {"deney-20261119-000304-916aa-1": {"2": 29, "5": 32, "4": 23, "7": 24, "1": 24, "3": 26, "6": 34, "0": 32}}, "numInputRows": 1, "inputRowsPerSecond": 0.0, "processedRowsPerSecond": 0.12737230925996687, "metrics": {"avgOffsetsBehindLatest": "0.0", "maxOffsetsBehindLatest": "0", "minOffsetsBehindLatest": "0"}}], "sink": {"description": "ForeachBatchSink", "numOutputRows": -1}}
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-6e9d1b62-1ae4-41a4-a9b7-13884c86312b;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 1080ms :: artifacts dl 37ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-6e9d1b62-1ae4-41a4-a9b7-13884c86312b
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/17ms)
+21:04:47 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+21:04:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11057 milliseconds
+Ivy Default Cache set to: /opt/ivy/cache
+The jars for the packages stored in: /opt/ivy/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-d45d89ba-ef29-4484-96c5-a60766a1beb4;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 1840ms :: artifacts dl 43ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-d45d89ba-ef29-4484-96c5-a60766a1beb4
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/24ms)
+21:06:05 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+21:06:10 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:11 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:11 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:11 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:12 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:12 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:12 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:13 WARN HDFSBackedStateStoreProvider: The state for version 9 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+21:06:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7889 milliseconds
+21:06:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 28550 milliseconds

@@ -17,12 +17,13 @@ def birlestir(dizin):
     def ekle(kategori, metrik, deger, birim, kaynak):
         satirlar.append(dict(zip(ALANLAR, (kategori, metrik, deger, birim, kaynak))))
 
-    for yol in sorted((dizin / "akis-deneyleri").glob("*/sonuc.json"), reverse=True):
+    for yol in sorted(dizin.rglob("sonuc.json"), key=lambda p: p.parent.name, reverse=True):
         akis = json.loads(yol.read_text(encoding="utf-8"))
-        if any(d["gec_orani_yuzde"] == 30 for d in akis.get("deneyler", [])):
+        kosullar = {(d["watermark_dakika"], d["gec_orani_yuzde"]) for d in akis.get("deneyler", [])}
+        if kosullar == {(1, 5), (2, 5), (2, 30)} and akis.get("kafka_toparlanma"):
             break
     else:
-        raise ValueError("Tamamlanmış %30 geç veri deneyi bulunamadı")
+        raise ValueError("Üç watermark koşulunu ve Kafka toparlanmasını içeren deney bulunamadı")
     kaynak = yol.relative_to(dizin).as_posix()
     for deney in akis["deneyler"]:
         etiket = f"{deney['watermark_dakika']}dk_{deney['gec_orani_yuzde']}yuzde"

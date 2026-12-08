@@ -4,66 +4,149 @@
 
 ![Kafka ve Spark üzerinden canlı satış hattı ile S3 ve Delta üzerinden toplu analiz hattı](kanit/mimari.png)
 
-## Sıfırdan çalıştırma
+## Sıfırdan kurulum
 
-Komutları depo kökünde çalıştırın. Docker Desktop Linux kapsayıcıları ve Compose v2 gerekir. Docker’a en az 5 GB bellek ayırın. İlk kurulum imajları ve Spark’ın Maven bağımlılıklarını indirir. Windows’ta aşağıdaki komutlar PowerShell ile çalışır.
+### 1. Bilgisayarı hazırlayın
 
-```powershell
+Kit için en az **8 GB sistem belleği** ve Docker’a ayrılmış **5 GB bellek** gerekir. İlk kurulumda Docker imajları, Python paketleri, DuckDB eklentisi ve Spark bağımlılıkları internetten iner. Canlı hat ve toplu analiz için Git ve Linux kapsayıcıları çalıştıran Docker yeterlidir. Java, Spark, Kafka, MongoDB ve Python proje imajlarında gelir.
+
+| Sistem | Kurulum | Terminal |
+| --- | --- | --- |
+| Windows | Git for Windows ve Docker Desktop kurun. Docker Desktop’ta WSL 2 motoruyla Linux kapsayıcılarını başlatın. | PowerShell |
+| macOS | Git ve işlemcinize uygun Docker Desktop (Apple Silicon veya Intel) kurun. Docker Desktop’ı açın. | Terminal |
+| Linux | Dağıtımınıza uygun Docker Engine, Compose eklentisi ve Git kurun. Docker hizmetini başlatın ve terminal kullanıcısının bu hizmete erişebildiğini kontrol edin. | Bash |
+
+Kurulum sayfaları: [Git](https://git-scm.com/downloads), [Docker Desktop](https://docs.docker.com/desktop/), [Linux için Docker Engine](https://docs.docker.com/engine/install/) ve [Compose eklentisi](https://docs.docker.com/compose/install/linux/).
+
+Aşağıdaki komutları sırayla çalıştırın. Son satır `linux` yazmalı. Bir satır hata verirse devam etmeden önce ilgili aracı veya Docker bağlantısını düzeltin.
+
+```sh
+git --version
+docker compose version
+docker info --format '{{.OSType}}'
+```
+
+### 2. Projeyi GitHub’dan alın
+
+Terminali projeyi saklamak istediğiniz, yazma izniniz olan bir klasörde açın. Aşağıdaki komutlar Windows PowerShell, macOS Terminal ve Linux Bash için ortaktır. Sonraki tüm komutları `docker-compose.yml` ile aynı klasörde çalıştırın.
+
+```sh
+git clone https://github.com/mustafasimsek34/BSM461_Proje_2A_G231210089.git
+cd BSM461_Proje_2A_G231210089
+docker compose --profile servis config --services
+```
+
+Listede `kafka`, `s3`, `s3-kur`, `spark`, `araclar`, `mongo`, `satis-pano` ve `satis-akis` bulunmalı. Varsayılan kurulum için .env dosyası veya bulut hesabı gerekmez.
+
+**Daha önce aynı bilgisayarda kiti çalıştırdıysanız:** Yeni klasör tek başına temiz veri sağlamaz. Eski proje klasöründe `docker compose --profile arama --profile pano --profile servis down` ile eski kapsayıcıları kapatın. Yeni klonun kökünde `.env` adlı dosyaya tek satır olarak örneğin `COMPOSE_PROJECT_NAME=bsm461-temiz-01` yazın. Her temiz denemede daha önce kullanmadığınız bir ad seçin. Böylece eski veriler korunur ve yeni veri birimleri açılır. Sabit kapsayıcı adları nedeniyle iki kopyayı aynı anda çalıştırmayın.
+
+### 3. Servisleri açın ve depolamayı hazırlayın
+
+```sh
 docker compose --profile servis up -d --build --wait kafka s3 spark araclar mongo satis-pano
 docker compose --profile servis run --rm --no-deps s3-kur
+docker compose --profile servis ps
+```
+
+İlk komut bitene kadar bekleyin. İkinci komut S3 uyumlu yerel depoda `ham`, `islenmis` ve `tablolar` kovalarını oluşturup kapanır. Altı uzun süreli servisin çalışıyor olduğunu kontrol edin.
+
+### 4. Kafka, S3, MongoDB ve Spark bağlantılarını doğrulayın
+
+```sh
 docker compose exec -T araclar python araclar/dogrula.py
 docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/dogrula_spark.py
 docker compose exec -T araclar python araclar/senaryo.py --grup G231210089 --sablon satis
 ```
 
-### Canlı hat
+İlk çıktıda Kafka, S3, DuckDB ve **MongoDB** başarılı olmalı. Elasticsearch bu şablonda isteğe bağlıdır. İkinci çıktı Spark’ın S3’e yazıp okuduğunu, Delta sürümünü ve Kafka okumasını doğrular. Sonunda “Spark tarafı çalışıyor” görünür. Son komut grubun senaryo kartını verir. Yönergedeki ortam ekran görüntüsünü almak için Bash bulunan sistemlerde (Windows’ta Git Bash) depo kökünden `bash dogrula.sh --tam` da çalıştırabilirsiniz.
 
-```powershell
+### 5. Satış üretin ve sonucu panoda görün
+
+```sh
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
 docker compose --profile servis up -d satis-akis
-docker compose --profile servis logs -f satis-akis
-```
-
-Başka bir terminalde üreticiyi başlatın. Pano [localhost:8050](http://localhost:8050) adresinde MongoDB’den beş saniyede bir yenilenir.
-
-```powershell
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 60
 ```
+
+İlk komut mağaza ve ürün tablolarıyla başlangıç stoğunu hazırlar. Üretici yaklaşık bir dakika boyunca saniyede 50 olay hedefler. Aynı bilgisayarın tarayıcısında [satış panosunu açın](http://localhost:8050/). **Başarı ölçütü:** beş saniyelik yenilemelerden sonra en az bir şehir satırında pozitif ciro ve işlem sayısı, ayrıca son yazılan grup görünür. Kritik stok bölümü eşik altına inen ürün oldukça dolar. Yönergedeki kişisel temiz kurulum denemesini kodu en az yazan üye kendi yeni klonunda yapıp pano ve terminal çıktısını kaydeder.
 
 - **Ciro** yalnızca satış olaylarından hesaplanır. Şehir mağaza boyutundan, gün olay zamanından ve Türkiye saatinden gelir. İade oranı toplu analizde ayrıca gösterilir. MongoDB ciroyu kuruş cinsinden tamsayı olarak saklar.
 - **Stok** ürün başına tüm zinciri kapsar. Başlangıç değeri `s3://ham/satis_baslangic_stok.csv` dosyasından gelir. Satış stoğu düşürür, iade ve stok girişi artırır. **20 adet ve altı** kritik olarak gösterilir. Negatif değer, başlangıç değeri ve hareketler üzerinden hesaplanan açığı gösterir.
 - **Hata ve yeniden başlatma** için `docker compose --profile servis restart satis-akis` kullanın. Aynı `spark-checkpoint` ve `mongo-veri` birimleri birlikte korunur. Yeni deney için yeni konu, MongoDB veritabanı ve checkpoint kullanılır. Yeni kodun konusu `satislar-v2` olduğu için önceki `satislar` konusu ayrı kalır.
 
-### Toplu hat
+### 6. Toplu analizi çalıştırın
 
 İlk denemede 100.000 satırla başlayın. Teslim ölçeğindeki üretim için `--toplu 3000000 --gun 14` kullanın. Üretici, varsayılan olarak `ham/satis/` altındaki önceki ham satış nesnelerini yeniler.
 
 ```powershell
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --toplu 100000 --gun 7
-docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/toplu_is.py --sablon satis --tekrar 3 --ui-bekle 180
+docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/toplu_is.py --sablon satis --tekrar 3 --ui-bekle 180 --kanit /kit/kanit/yerel-toplu
 ```
 
-Toplu iş, kalite ve performans ölçümlerini `kanit/olcumler.csv`, sorgu sonuçlarını `kanit/sonuc_*.csv`, planları `kanit/explain-*.txt` dosyalarına yazar. Farklı bir kanıt klasörü için `--kanit /kit/kanit/ornek` verilebilir. UI [localhost:4040](http://localhost:4040) adresinde iş bitene kadar açıktır. İş stdout’ta UI bekleme mesajını gösterince şu komut çalıştırılabilir.
+Küçük denemenin sonuçları bilgisayarınızda `kanit/yerel-toplu/` altında oluşur. `sonuc_kategori.csv` ve `sonuc_sehir_gunluk.csv` dosyalarında veri satırları, `olcumler.csv` içinde süre ve satır sayıları, `explain-1.txt` ile `explain-2.txt` içinde sorgu planları görünmeli. Spark UI için işin 180 saniyelik bekleme aşamasında [localhost:4040](http://localhost:4040) adresini açın.
 
-```powershell
-python araclar/spark_ui_kanit.py
-python -m pip install matplotlib reportlab
-python analiz/grafikler.py
+### 7. Kapatma ve sorun giderme
+
+```sh
+docker compose --profile servis down
 ```
 
-Mevcut Delta tablosundan UI’ı yeniden açmak için `docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[3]' is/spark_ui_is.py` çalıştırın. `SPARK_UI_HAZIR` satırından sonra ekran görüntüsü komutunu yeniden çalıştırabilirsiniz.
+Bu komut kapsayıcıları kapatır ve verileri korur. Daha sonra mevcut verilerle devam etmek için `docker compose --profile servis up -d` çalıştırın. `down -v` proje veri birimlerini de siler.
 
-## Deneyleri tekrarlama
+| Belirti | Kontrol |
+| --- | --- |
+| Docker motoruna bağlanılamıyor | Docker Desktop veya Linux’ta Docker hizmetini başlatın. 1. adımdaki `docker info` komutunu tekrar deneyin. |
+| Port veya kapsayıcı adı kullanımda | `docker ps` ile sahibini bulun. Bu kurulum 9092, 8333, 4040, 27017 ve 8050 portlarını kullanır. Eski kit çalışıyorsa kendi klasöründe kapatın. |
+| İlk imaj veya Spark paketi inmiyor | Docker’ın internet/proxy erişimini kontrol edip hata veren adımı tekrarlayın. Bellek yetersizliğinde Docker’a ayrılan belleği kontrol edin. |
+| Pano boş veya açılmıyor | `docker compose --profile servis ps -a` ve `docker compose --profile servis logs --tail 80 satis-akis satis-pano` çalıştırın. Boyut tablolarının oluşturulduğunu ve üreticinin olay gönderdiğini kontrol edin. |
+| Linux’ta kanıt klasörüne yazma izni yok | Spark toplu işi kapsayıcıda root olarak çalışır. İşten önce klonda kendi kullanıcınızla yazılabilir bir çıktı klasörü oluşturun ve gerekirse yalnızca üretilen dosyaların sahipliğini düzeltin. |
+
+## İsteğe bağlı deneyler ve belge üretimi
+
+Bu bölümdeki deneyler için servisleri açık tutun. Ana makineden Docker çağıran akış deneyi ve grafik/PDF üretimi için Python 3.12 kullanabilirsiniz. Yalnızca bu ek araçlar için bir sanal ortam oluşturun. Windows PowerShell:
 
 ```powershell
+py -3.12 -m venv .venv
+.venv/Scripts/python.exe -m pip install matplotlib reportlab
+```
+
+macOS / Linux:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install matplotlib reportlab
+```
+
+Aşağıda ana makinede `python` ile başlayan komutlarda Windows için `.venv/Scripts/python.exe`, macOS/Linux için `.venv/bin/python` kullanın. Başka bir terminali yine depo kökünde açın. Spark UI açıkken aşağıdaki ilk komut aşama ve görev ekranlarını kaydeder. Chromium tabanlı tarayıcı otomatik bulunamazsa `--tarayici` ile yerel tarayıcınızın çalıştırılabilir dosya yolunu verin. İkinci komut toplu CSV’lerden grafikleri çizer.
+
+```sh
+python araclar/spark_ui_kanit.py --kanit kanit/yerel-toplu
+python analiz/grafikler.py --kanit kanit/yerel-toplu
+```
+
+Kesinti deneyini kendi yerel test ortamınızda çalıştırın. Normal akış işini önce durdurun, deney bitince tekrar açın.
+
+```sh
+docker compose --profile servis stop satis-akis
 python araclar/akis_deneyi.py --adet 200 --hiz 50 --kirilma
+docker compose --profile servis up -d satis-akis
+```
+
+Delta deneyi için aşağıdaki komutlardan **işletim sisteminize uygun olanı**, üç milyon satırlık toplu işlem tamamlandıktan sonra çalıştırın.
+
+```powershell
+# Windows PowerShell
 powershell -ExecutionPolicy Bypass -File araclar/delta_deneyi.ps1
-python analiz/olcumleri_birlestir.py
+```
+
+```sh
+# macOS / Linux — bu isteğe bağlı deney için PowerShell 7 (pwsh) gerekir
+pwsh -File araclar/delta_deneyi.ps1
 ```
 
 Akış deneyi %5 ve %30 geç olay koşullarını aynı yükte ölçer. Her koşul için ayrı bir Kafka konusu, MongoDB veritabanı, Spark kapsayıcısı ve checkpoint açar. `--kirilma` yerel Kafka servisini geçici olarak durdurur ve yeniden başlatır. Deney günlükleri ve JSON ölçümleri `kanit/akis-deneyleri/` içine yazılır.
 
-Delta deneyinden önce toplu hattı **3.000.000 ham satır** ile çalıştırın. Deney, `tablolar/satis` tablosundan en az bir milyon temiz satış satırı alır. `tablolar/atomiklik-deneyi/` altında iki sürüm yazar ve aynı veri hacmindeki üçüncü yazmayı Parquet nesneleri oluşunca, commit öncesinde keser. Yeni Spark süreci iki Delta sürümünü ve fiziksel Parquet sayısını doğrular. Son komut, toplu işin CSV’sine akış, servis, Delta ve Spark UI ölçümlerini ekler.
+Delta deneyinden önce toplu hattı **3.000.000 ham satır** ile çalıştırın. Deney, `tablolar/satis` tablosundan en az bir milyon temiz satış satırı alır. `tablolar/atomiklik-deneyi/` altında iki sürüm yazar ve aynı veri hacmindeki üçüncü yazmayı Parquet nesneleri oluşunca, commit öncesinde keser. Yeni Spark süreci iki Delta sürümünü ve fiziksel Parquet sayısını doğrular. Tam bir yeni ölçüm seti üretmek için ayrı bir klonda toplu işi varsayılan kanıt klasörüyle (komuttan `--kanit /kit/kanit/yerel-toplu` seçeneğini çıkararak) çalıştırın ve aynı klonda UI kanıtını, akış ve Delta deneylerini yenileyin. Ardından `python analiz/olcumleri_birlestir.py` bu ölçümleri ana CSV’de birleştirir.
 
 ## Tasarım ve teslim
 
@@ -76,7 +159,7 @@ SABİS’e bir üye iki PDF yükler. Raporun adı `BSM461_Proje_2A_G231210089.pd
 
 Teslim ölçümleri üç ayrı deneye dayanır. Son toplu koşunun ölçümünde 3.000.000 ham satır ve üç JSON okumasının medyanı 5,8292 s bulunmuştur. Akış koşusunun kimliği `20261119-000304-916aa`. Delta atomiklik kanıtı `delta-20261118-233110-560cd2.log` dosyasıdır. Daha sonraki `delta-20261119-002530-05b64d.log` yalnızca başlatma çıktısı içerir. Spark UI görselleri ayrı bir Spark oturumundan alınmıştır. Önceki toplu iş günlüğü ve eski akış günlükleri geçmiş koşulara aittir. 12.000 olay/s ortalama ve 96.000 olay/s tepe, kapasite hesabının girdileridir.
 
-`teslim` etiketi kodu, kanıtları, sunumu ve raporu üreten kaynakları sabitler. Rapor kapağı bu commit’in tam kimliğini içerdiği için son PDF, etiket oluşturulduktan sonra üretilir. Etiketli sürümü yeniden üretmek için depo kökünde aşağıdaki komutları çalıştırın.
+`teslim` etiketi kodu, kanıtları, sunumu ve raporu üreten kaynakları sabitler. Rapor kapağı bu commit’in tam kimliğini içerdiği için son PDF, etiket oluşturulduktan sonra üretilir. Yayımlanmış teslim sürümünü yeniden üretirken ayrı bir klonda önce `git fetch --tags`, ardından `git switch --detach teslim` çalıştırın. Etiket henüz yayımlanmamışsa günlük kurulum için main dalıyla devam edin. Etiketli klonda aşağıdaki komutları kullanın (son satır PowerShell içindir; Bash/zsh için `python analiz/belgeler.py --commit "$(git rev-parse teslim)"`).
 
 ```powershell
 python analiz/olcumleri_birlestir.py

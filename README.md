@@ -60,15 +60,43 @@ docker compose exec -T araclar python araclar/senaryo.py --grup G231210089 --sab
 
 İlk çıktıda Kafka, S3, DuckDB ve **MongoDB** başarılı olmalı. Elasticsearch bu şablonda isteğe bağlıdır. İkinci çıktı Spark’ın S3’e yazıp okuduğunu, Delta sürümünü ve Kafka okumasını doğrular. Sonunda “Spark tarafı çalışıyor” görünür. Son komut grubun senaryo kartını verir. Yönergedeki ortam ekran görüntüsünü almak için Bash bulunan sistemlerde (Windows’ta Git Bash) depo kökünden `bash dogrula.sh --tam` da çalıştırabilirsiniz.
 
-### 5. Satış üretin ve sonucu panoda görün
+### 5. Canlı gösterim: iki terminal ve satış panosu
+
+Önce 1–4. adımları tamamlayın. Her terminali aynı klonun kökünde, `docker-compose.yml` dosyasının bulunduğu klasörde açın. VS Code kullanıyorsanız proje klasörünü açtıktan sonra **Terminal → Yeni Terminal** ile ikinci veya üçüncü pencereyi oluşturabilirsiniz.
+
+#### Terminal 1 — Olay üretimi
 
 ```sh
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
 docker compose --profile servis up -d satis-akis
-docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 60
+docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 0
 ```
 
-İlk komut mağaza ve ürün tablolarıyla başlangıç stoğunu hazırlar. Üretici yaklaşık bir dakika boyunca saniyede 50 olay hedefler. Aynı bilgisayarın tarayıcısında [satış panosunu açın](http://localhost:8050/). **Başarı ölçütü:** beş saniyelik yenilemelerden sonra en az bir şehir satırında pozitif ciro ve işlem sayısı, ayrıca son yazılan grup görünür. Kritik stok bölümü eşik altına inen ürün oldukça dolar. Yönergedeki kişisel temiz kurulum denemesini kodu en az yazan üye kendi yeni klonunda yapıp pano ve terminal çıktısını kaydeder.
+İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 50 olay gönderir. `--sure 0` ile üretici **Ctrl+C** tuşlarına basana kadar çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin. Bir dakikalık deneme için son komutta `--sure 60` kullanabilirsiniz.
+
+#### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
+
+```sh
+docker compose --profile servis exec satis-pano python -u araclar/canli_tablolar.py
+```
+
+Betik beş saniyede bir zaman damgası ve iki tablo yazdırır. Önceki çıktılar terminal geçmişinde kalır. İlk tabloda her şehrin günlük cirosu ve işlem sayısı, ikincide stoğu 20 veya altına düşen ürünlerin sayısı ve en düşük stoklu ilk 10 ürün görünür. İlk Spark grubu işlenirken satış tablosu kısa süre boş kalabilir.
+
+**Canlı kontrol:** Tarayıcıda [satış panosunu](http://localhost:8050/) açın. Terminal 1’de gönderilen olay sayısı artarken Terminal 2’de aynı şehrin iki farklı zamandaki işlem sayısını karşılaştırın. Panoda son yazılan grubun ilerlediğini ve en az bir şehirde pozitif ciro oluştuğunu kontrol edin. Kodu en az yazan ekip üyesi temiz kurulum kanıtı için bu çıktıları ve pano görüntüsünü kaydeder.
+
+#### Terminal 3 (isteğe bağlı) — Spark UI ve toplu analiz
+
+İlk iki terminal çalışmaya devam edebilir. Temiz kurulumda önce aşağıdaki **6. adımın iki komutunu Terminal 3’te** çalıştırın. Toplu iş sırasında [Spark UI](http://localhost:4040/) açılır. İş sonuçlarını yazdıktan sonra arayüz 180 saniye daha açık kalır. **Jobs** sekmesi işleri, **Stages** sekmesi aşamaları ve görev sürelerini gösterir.
+
+Toplu analiz daha önce bu Docker ortamında tamamlandıysa mevcut Delta tablosundan arayüzü yeniden açmak için Terminal 3’te yalnızca şu komutu çalıştırın:
+
+```sh
+docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/spark_ui_is.py --bekle 600
+```
+
+`SPARK_UI_HAZIR` göründüğünde 4040 adresini açın. Bu oturum 10 dakika açık kalır. 8050 canlı satış panosudur; 4040 yalnızca `spark` kapsayıcısında etkin bir Spark uygulaması varken yanıt verir.
+
+**Gösterimi bitirme:** Terminal 1’de **Ctrl+C** ile üreticiyi durdurun. Son olayların tablolara yansımasını bekleyip Terminal 2’de **Ctrl+C** ile ekran çıktısını bitirin. Terminal 3’te toplu sonuçları kaydetmek istiyorsanız işin tamamlanmasını bekleyin. Servisleri kapatmak için 7. adıma geçin.
 
 - **Ciro** yalnızca satış olaylarından hesaplanır. Şehir mağaza boyutundan, gün olay zamanından ve Türkiye saatinden gelir. İade oranı toplu analizde ayrıca gösterilir. MongoDB ciroyu kuruş cinsinden tamsayı olarak saklar.
 - **Stok** ürün başına tüm zinciri kapsar. Başlangıç değeri `s3://ham/satis_baslangic_stok.csv` dosyasından gelir. Satış stoğu düşürür, iade ve stok girişi artırır. **20 adet ve altı** kritik olarak gösterilir. Negatif değer, başlangıç değeri ve hareketler üzerinden hesaplanan açığı gösterir.

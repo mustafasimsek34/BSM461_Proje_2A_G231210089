@@ -316,6 +316,24 @@ def uret(a):
           "Delta kesintisinde önce son commit sürümü okunur. Parquet nesneleri günlükten bağımsız tarandığında yayımlanmamış "
           "dosyaları da sayabilir. Sahipsiz dosya temizliği, devam eden işlemler ve okuyucular için uygulanan saklama süresine uymalıdır.")
     sayfa.append(PageBreak())
+    bolum("Windows üzerinde temiz kurulum ve canlı gösterim",
+          "8 Aralık 2026 tarihinde GitHub main dalındaki 6796277 sürümü Windows’ta boş bir klasöre klonlandı. "
+          "Docker Desktop ve WSL 2 üzerinde eski kurulumla çakışmayı önlemek için test kapsayıcılarına ayrı adlar verildi ve boş veri birimleri kullanıldı. "
+          "Kafka, S3, DuckDB, MongoDB ve Spark okuma-yazma kontrolleri tamamlandı.",
+          "Üretici 60 saniyede 3.000 olay üretti. Tekrarlar dahil 3.003 Kafka teslim onayı alındı. "
+          "Gönderim hatası ve bekleyen olay sayısı sıfırdı. Yerel pano HTTP 200 yanıtı verdi ve dokuz şehri gösterdi.",
+          "Bu kurulum kontrolünün toplu örneğinde 100.000 ham kayıt işlendi. 180 kayıt karantinaya ayrıldı ve 198 tekrar elendi. "
+          "Geri kalan 99.622 kayıt için kategori ve şehir sorgularının sonuçları CSV olarak yazıldı. "
+          "Raporun performans karşılaştırmaları önceki üç milyon satırlık deneyden gelir.")
+    bolum("Pano sabit kaldığında yapılan kontrol",
+          "11 Aralık’taki gösterim hazırlığında tarayıcı yanıt vermesine rağmen son yazılan grup değişmiyordu. "
+          "Spark, Kafka’nın 7. bölümünde checkpoint’e kaydedilen 337 konumu ile bölümün 332 olarak bildirdiği son konum uyuşmayınca durmuştu. "
+          "Eski MongoDB veritabanı ve checkpoint korundu. Ayrı bir veritabanı ve checkpoint açılarak Kafka’da hâlâ bulunan olaylar yeniden işlendi. "
+          "40 deneme olayı hatasız onaylandı. Yeni görünümde dokuz şehir ve yedi kritik ürün görüldü.",
+          "Canlı gösterimde localhost:8050 şehir cirosunu ve kritik stoğu beş saniyede bir MongoDB’den okur. "
+          "araclar/canli_tablolar.py aynı sonuçları terminalde zaman damgasıyla alt alta yazar. "
+          "localhost:4040 ise spark kapsayıcısında etkin bir Spark işi varken işlerin, aşamaların ve görev sürelerinin incelendiği arayüzdür.")
+    sayfa.append(PageBreak())
     bolum("12 · Yapay zekâ kullanım beyanı · Z12",
           "OpenAI Codex, mevcut proje ve PDF yönergesini incelemekte, Spark ve MongoDB akışını, pano arayüzünü, "
           "deney betiklerini, README, grafikler, rapor ve sunum taslağını hazırlamakta kullanıldı. Run sonuçları yalnızca "
@@ -346,26 +364,10 @@ def uret(a):
         sayfa.extend([Spacer(1, .5 * cm), yazi(f"{uye}     __________________________")])
     rapor.build(sayfa, onFirstPage=altbilgi, onLaterPages=altbilgi)
 
-    sunum = SimpleDocTemplate(str(a.cikti / f"{AD}_sunum.pdf"), title="BSM 461 · Satış ve stok sunumu",
-                              pagesize=landscape(A4), leftMargin=1.8 * cm, rightMargin=1.8 * cm,
-                              topMargin=1.4 * cm, bottomMargin=1.6 * cm)
-    slayt = []
+    slaytlar = []
 
     def slayt_ekle(baslik, sure, maddeler=(), gorsel=None, yan_panel=None):
-        if slayt:
-            slayt.append(PageBreak())
-        slayt.extend([yazi(sure, stil(12, True)), yazi(baslik, stil(28, True))])
-        if yan_panel:
-            metin = [yazi(m, stil(16)) for m in maddeler]
-            panel = Table([[metin, yan_panel]], colWidths=[16.0 * cm, 9.3 * cm], hAlign="LEFT")
-            panel.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                                       ("LEFTPADDING", (0, 0), (0, 0), 0),
-                                       ("RIGHTPADDING", (0, 0), (0, 0), 16)]))
-            slayt.append(panel)
-            return
-        slayt.extend(yazi(m, stil(15 if gorsel else 17)) for m in maddeler)
-        if gorsel:
-            slayt.append(grafik(k / gorsel, 21 * cm, 6.7 * cm))
+        slaytlar.append((baslik, sure, maddeler, gorsel, yan_panel))
 
     def tr(sayi):
         return str(sayi).replace(".", ",")
@@ -382,7 +384,7 @@ def uret(a):
                 'Şemada üst sırayı soldan sağa takip edebilirsiniz. Kasayı temsil eden üretici kaydı Kafka’ya gönderiyor. Spark kaydı alıyor, mağazanın hangi şehirde olduğunu buluyor ve iki hesabı yapıyor. Sonuçları MongoDB’ye yazıyor. En sağdaki pano bu hazır sonuçları okuyor. Böylece mağaza yöneticisi şehirlerin günlük satışını ve tükenmek üzere olan ürünleri aynı ekranda görebiliyor.'), 'mimari.png')
     slayt_ekle('Geçmişe dönüp neyi sorabiliyoruz?', '1:00–2:00 · Mustafa Şimşek',
                ('Peki, ay sonunda hangi kategoride daha fazla iade olduğunu merak edersek ne yapıyoruz? Bunun için şemanın alt kolunu kurduk. Ham kayıtları nesne deposunda saklıyoruz. Spark bunları okuyor, geçerli satışları ürün kategorileriyle birleştiriyor. Böylece hem şehirlerin gün gün satışını hem de kategorilere göre ciro ve iade oranını çıkarabiliyoruz.',
-                f'Burada önce kayıtları saydık. Üç milyon ham kaydın {karantina} tanesini eksik veya geçersiz alanları yüzünden ayırdık. Geçerli kayıtlar arasında aynı sipariş kimliğinin {tekrar} kez fazladan geçtiğini gördük. Tekrarları da ayıklayınca elimizde {temiz} kayıt kaldı. Bu kontrol, grafikte gördüğümüz cironun bir satış iki kere bildirildi diye büyümesini önlüyor. Şimdi Salim, canlı hatta yükü nasıl paylaştırdığımızı anlatacak.'), gorsel="analiz-sehir.png")
+                f'Burada önce kayıtları saydık. Üç milyon ham kaydın {karantina} tanesini eksik veya geçersiz alanları yüzünden ayırdık. Geçerli kayıtlar arasında aynı sipariş kimliğinin {tekrar} kez fazladan geçtiğini gördük. Tekrarları da ayıklayınca elimizde {temiz} kayıt kaldı. Bu kontrol, grafikte gördüğümüz cironun bir satış iki kere bildirildi diye büyümesini önlüyor. Şimdi canlı hatta gelen satışları sekiz bölüme nasıl paylaştırdığımıza bakalım.'), gorsel="analiz-sehir.png")
     yuk = akis["kafka_bolumleri"]["urun_id"]["bolumler"]
     ortalama = sum(yuk) / len(yuk)
     olcek = 147 / max(yuk)
@@ -396,17 +398,17 @@ def uret(a):
     x = 32 + ortalama * olcek
     dagilim.add(Line(x, 23, x, 190, strokeColor=MAVI, strokeDashArray=[2, 2]))
     dagilim.add(String(0, 4, f"Kesikli çizgi: ortalama {ortalama:g} olay", fontName="DejaVuSans", fontSize=11))
-    slayt_ekle('Neden ürün kimliğiyle başlamıştık?', '2:00–2:45 · Salim Serhat Polat',
+    slayt_ekle('Neden ürün kimliğiyle başlamıştık?', '2:00–2:45 · Mustafa Şimşek',
                ('Kafka’ya gelen satışları sekiz bölüme paylaştırıyoruz. Bölümü seçerken kullandığımız anahtar, hangi kayıtların beraber işleneceğini belirliyor. İlk akla gelen seçenek ürün kimliği. Çünkü stoğunu hesapladığımız ürünün bütün hareketlerini bir arada görmek doğal geliyor. Fakat mağazalarda her ürün aynı sıklıkta satılmıyor. Çok satılan bir ürünün bütün olayları aynı bölüme gidince o bölümün önünde kuyruk oluşabiliyor.',
                 'Bunu görmek için dört bin olayı ürün kimliğiyle gönderdik. Her bölüm eşit yük alsaydı bölüm başına beş yüz olay düşecekti. En yoğun bölüm bin altı yüz olay aldı. Yani ortalamanın üç katından da fazla iş tek bir bölüme düştü.'), yan_panel=[yazi("Ürün kimliğine göre bölüm yükü", stil(14, True)), dagilim])
-    slayt_ekle('Aynı satışları ikinci kez dağıttık', '2:45–3:30 · Salim Serhat Polat',
+    slayt_ekle('Aynı satışları ikinci kez dağıttık', '2:45–3:30 · Mustafa Şimşek',
                ('İkinci denemede aynı dört bin olayı kullandık. Bu kez bölüm anahtarını sipariş kimliği olarak seçtik. En yoğun bölüm beş yüz on beş olay aldı. İki sayı arasındaki fark kararımızı açıklıyor. Ürün anahtarında bir bölüm bin altı yüz olayla uğraşırken sipariş anahtarında en yoğun bölüm bile beş yüz olaylık ortalamaya çok yakın kaldı.',
                 'Bu seçimdeki bedel şu. Aynı ürünün farklı satışları farklı bölümlerde işlenebilir. Bizim burada cevapladığımız soru, kabul edilen hareketler sonunda kaç adet kaldığı. Miktarları toplayıp çıkardığımız için toplamı hesaplayabiliyoruz. Aynı satış iki kez gelirse de sipariş kimliğini kontrol ediyor ve stoğa yalnızca bir kez yansıtıyoruz.'))
     slayt_ekle('Geç gelen satış için hangi sınırı seçtik?', '3:30–5:00 · Salim Serhat Polat',
                ('Bir mağazada satış saat ikide yapılmış olsun. Bağlantıda sorun varsa bu satış merkeze diğer satışlardan sonra ulaşabilir. Olayın gerçekleştiği saatle bizim onu gördüğümüz saat farklıdır. Senaryomuzda olayların yüzde beşi iki dakikaya kadar geç gelebiliyor. Eski kayıtları ne zamana kadar kabul edeceğimizi belirleyen zaman sınırına Spark’ta watermark deniyor.',
                 'İlk deneyde iki yüz olayın onunu geciktirdik. Bir dakikalık sınırla yüz doksan üç olay hesaba girdi, yedisi dışarıda kaldı. İkinci deneyde aynı sayıda olayı aynı hızda gönderdik ve sınırı iki dakikaya çıkardık. Bu kez yüz doksan dokuz olay işlendi. Bir kaybın iki yüz olaya oranı yüzde yarım. Senaryodaki üst sınır yüzde birdi.',
-                'Bu iki dakika panonun bekleme süresi mi? Hayır. Spark gelen olaylar için beş saniyelik aralıklarla sonuç yazabiliyor. İki dakikalık ayarda gönderimden sonucun MongoDB’de görünmesine kadar ölçtüğümüz en uzun süre yaklaşık sekiz saniyeydi. Böylece aynı deneyde hem kaybı hem de otuz saniyelik yanıt hedefini kontrol ettik. Şimdi Sedat bu sonuçların ekranda nasıl göründüğünü gösterecek.'))
-    slayt_ekle('Canlı panoda bir şehir satırını okuyalım', '5:00–6:00 · Sedat Mert',
+                'Bu iki dakika panonun bekleme süresi mi? Hayır. Spark gelen olaylar için beş saniyelik aralıklarla sonuç yazabiliyor. İki dakikalık ayarda gönderimden sonucun MongoDB’de görünmesine kadar ölçtüğümüz en uzun süre yaklaşık sekiz saniyeydi. Böylece aynı deneyde hem kaybı hem de otuz saniyelik yanıt hedefini kontrol ettik. Şimdi bu sonuçları canlı panoda görelim.'))
+    slayt_ekle('Canlı panoda bir şehir satırını okuyalım', '5:00–6:00 · Salim Serhat Polat',
                ('Şimdi çalışan panoya geçiyorum. Üstte şehirlerin günlük brüt satış cirosu var. Bir satırı soldan sağa takip edelim. Önce şehrin adını, sonra o gün yapılan satışların toplam tutarını, yanında da işlem sayısını görüyoruz. Örneğin bir satışta üç ürün alınırsa bu tek satış işlemidir. Ciroya ise üç ürünün toplam satış tutarı eklenir.',
                 'Pano beş saniyede bir MongoDB’den yeniden okuyor. Üretici çalışırken aynı şehir satırını bir yenileme boyunca takip edelim. O şehre yeni satış geldiyse işlem sayısı ve ciro birlikte artar. O sırada başka bir şehre satış geldiyse değişimi onun satırında görürüz. Son yazılan grup bilgisi de akışın yeni sonuç üretip üretmediğini izlememizi sağlar.'), 'pano.png')
     stok_deneyi = akis["kural_ve_gecikme"]
@@ -417,24 +419,47 @@ def uret(a):
         stok_satirlari.append([hareket, miktar, "Evet" if miktar <= 20 else "Hayır"])
     stok_tablosu = tablo(stok_satirlari, [88, 82, 65])
     stok_tablosu.setStyle(TableStyle([("BACKGROUND", (0, 2), (-1, 2), colors.HexColor("#ffe5cf"))]))
-    slayt_ekle('Bir ürün kritik listeye nasıl girip çıkıyor?', '6:00–7:00 · Sedat Mert',
+    slayt_ekle('Bir ürün kritik listeye nasıl girip çıkıyor?', '6:00–7:00 · Salim Serhat Polat',
                ('Şimdi stok listesine bakalım. Burada eşik yirmi adet. Bir ürün yirmiye ya da altına indiğinde listede görünür. Eğer pano şu anda boş bir liste gösteriyorsa o an için bu eşiğe inen ürün yok demektir. Bu kuralı sınamak için başlangıç miktarını bildiğimiz bir ürünle ayrıca deney yaptık.',
                 'Ürün yüz elli adetle başladı. Satış sonrası miktar on dokuza indi ve ürün kritik listeye girdi. Aynı satış mesajını Kafka’ya iki kez göndermiştik. Olay defterine baktığımızda satışın bir kez kaydedildiğini gördük. Ardından üç adet iade ve üç adet stok girişi gönderdik. On dokuzun üstüne altı eklenince ürün yirmi beşe çıktı ve listeden ayrıldı. Bu deney, ekrandaki uyarının hem satışla açıldığını hem de stok toparlanınca kapandığını gösteriyor.'), yan_panel=[yazi("Ürün 500 · Kritik eşik ≤ 20 adet", stil(14, True)), stok_tablosu])
     slayt_ekle('Kafka durduğunda satışa ne oldu?', '7:00–8:00 · Sedat Mert',
                ('Pano çalışırken arka tarafta bir bileşen kapanırsa güvenebileceğimiz sonuç hangisi? Bunu görmek için Kafka’yı gerçekten durdurduk. Üretici o sırada bir olay göndermeye çalıştı. Beklediği teslim onayı gelmedi ve zaman aşımı kaydetti. Yani üretici açısından bu satışın kaydedildiğine dair bir onay yoktu. Gerçek mağazada böyle bir satışı aynı kimlikle yeniden gönderebilmek gerekir.',
-                'Kafka’yı yeniden açtık ve yeni bir satış gönderdik. O satışın MongoDB’de tek bir defter kaydına dönüştüğünü gördük. Kontrolü burada bırakmadık. Kabul edilen olaylardan stok ve ciroyu tekrar hesapladık ve kaydedilmiş sonuçlarla karşılaştırdık. İki hesap da uyuştu. Benim gösterdiğim kesintide mesajı taşıyan bileşen kapanmıştı. Mustafa şimdi mesajı işleyen bileşen kapanınca ne olduğunu anlatacak.'))
-    slayt_ekle('Spark ve Delta nereden devam etti?', '8:00–9:00 · Mustafa Şimşek',
+                'Kafka’yı yeniden açtık ve yeni bir satış gönderdik. O satışın MongoDB’de tek bir defter kaydına dönüştüğünü gördük. Kontrolü burada bırakmadık. Kabul edilen olaylardan stok ve ciroyu tekrar hesapladık ve kaydedilmiş sonuçlarla karşılaştırdık. İki hesap da uyuştu. Benim gösterdiğim kesintide mesajı taşıyan bileşen kapanmıştı. İkinci deneyde bu kez mesajı işleyen bileşeni durdurduk.'))
+    slayt_ekle('Spark ve Delta nereden devam etti?', '8:00–9:00 · Sedat Mert',
                ('Bu kez Kafka açık kaldı, Spark’ı durdurduk. O sırada gönderdiğimiz satış Kafka’da bekledi. Spark, hangi noktaya kadar okuduğunu checkpoint adı verilen kalıcı bir konuma yazıyor. Aynı konumu kullanarak yeniden başlattığımızda bekleyen satışın işlendiğini ve stokla ciroya bir kez yansıdığını gördük.',
                 'Toplu hatta ise farklı bir kesinti denedik. Delta tablosuna veri dosyaları yazıldıktan sonra, işlem günlüğü güncellenmeden işi kestik. Dosyaları tek tek tarayan bir araç yarım işlemin dosyalarını da görebiliyor. Delta üzerinden okuduğumuzda ise son tamamlanmış sürüm açıldı. Satır sayısı kesintiden önceki geçerli sürümle aynıydı. Bunun günlük kullanımda anlamı şu. Bir yazma yarım kalsa bile analizi yapan kişi son tamamlanmış tabloyu okuyabiliyor.'))
-    slayt_ekle('En yüksek ciro ve en yüksek iade oranı', '9:00–10:00 · Mustafa Şimşek',
+    slayt_ekle('En yüksek ciro ve en yüksek iade oranı', '9:00–10:00 · Sedat Mert',
                ('Son olarak iki grafiği birlikte okuyalım. Solda çubukların uzunluğu satışlardan elde edilen toplam tutarı gösteriyor. Giyim yaklaşık beş milyar lirayla birinci. Sağ tarafta ise iade edilen ürün adedini satılan ürün adedine böldük. Burada en yüksek oran yaklaşık yüzde dört buçukla elektronikte. Başka bir ifadeyle, satılan her yüz elektronik ürün için ortalama dört ila beş adet iade görüyoruz.',
                 'Bir mağaza yöneticisi olarak satış gelirine bakacaksak önce giyime, iadelerin nedenini araştıracaksak önce elektroniğe bakardık. Grafik bize araştırmaya nereden başlayacağımızı söylüyor. İadenin sebebini belirlemek için ayrıca iade gerekçesi gibi verilere ihtiyacımız var. Böylece tek bir satış kaydından başlayan hattı hem günlük stok kararına hem de dönem sonu analizine kadar izledik. Teşekkür ederiz, sorularınızı alabiliriz.'), 'analiz-kategori.png')
-    slayt_ekle("Sorular", "10:00–12:00 · Tüm ekip",
+    slayt_ekle("Sorular", "10:00–12:00 · Sedat Mert · Soruları alır",
                ("Aynı satış iki kez gelirse? Deneyde Kafka’ya aynı kimlikle iki kopya verdik. MongoDB olay defterinde tek kayıt oluştu ve stok bir kez azaldı.",
                 "Pano ne kadar hızlı? MongoDB’de bir günün şehir cirosunu ve kritik stok listesini ayrı ayrı sorguladık. "
                 f"200 tekrarda p99 süreleri sırasıyla {tr(p99['sehir'])} ve {tr(p99['kritik'])} ms oldu. Senaryo hedefi 50 ms.",
                 "Saniyede 12.000 olayı kaldırır mı? Tek bilgisayardaki kısa deney 50 olay/s düzeyini gösteriyor. Üretim kapasitesini doğrulamak için daha yüksek yükte Kafka bölüm başı hızı, Spark gecikmesini ve MongoDB yazma hızını birlikte ölçmemiz gerekir."))
-    sunum.build(slayt, onFirstPage=altbilgi, onLaterPages=altbilgi)
+    for konusmacili in (False, True):
+        ek = "_konusmacili" if konusmacili else ""
+        dosya_adi = f"{AD}_sunum{ek}.pdf"
+        sunum = SimpleDocTemplate(str(a.cikti / dosya_adi), title="BSM 461 · Satış ve stok sunumu",
+                                  pagesize=landscape(A4), leftMargin=1.8 * cm, rightMargin=1.8 * cm,
+                                  topMargin=1.4 * cm, bottomMargin=1.6 * cm)
+        slayt = []
+        for baslik, sure, maddeler, gorsel, yan_panel in slaytlar:
+            if slayt:
+                slayt.append(PageBreak())
+            slayt.extend([yazi(sure if konusmacili else sure.split(" · ", 1)[0], stil(12, True)), yazi(baslik, stil(28, True))])
+            if yan_panel:
+                metin = [yazi(m, stil(16)) for m in maddeler]
+                panel = Table([[metin, yan_panel]], colWidths=[16.0 * cm, 9.3 * cm], hAlign="LEFT")
+                panel.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                                           ("LEFTPADDING", (0, 0), (0, 0), 0),
+                                           ("RIGHTPADDING", (0, 0), (0, 0), 16)]))
+                slayt.append(panel)
+                continue
+            slayt.extend(yazi(m, stil(15 if gorsel else 17)) for m in maddeler)
+            if gorsel:
+                slayt.append(grafik(k / gorsel, 21 * cm, 6.7 * cm))
+
+        sunum.build(slayt, onFirstPage=altbilgi, onLaterPages=altbilgi)
 
 
 if __name__ == "__main__":

@@ -234,6 +234,32 @@ def ana_makine(a):
     calistir(*compose, "run", "--rm", "--no-deps", "s3-kur")
     calistir(*compose, "exec", "-T", "araclar", "python", "araclar/uretici.py",
              "--sablon", "satis", "--grup", "G231210089", "--boyutlar")
+    if a.cikti == "s3":
+        konu = f"deney-s3-{kimlik}"
+        db = konu.replace("-", "_")
+        dan("hazirla", konu, db)
+        calistir(*compose, "run", "-d", "--no-deps", "--name", konu,
+                 "-e", f"SATIS_DB={db}", "-e", f"SATIS_KONU={konu}", "-e", "SATIS_WATERMARK=2 minutes",
+                 "satis-akis", "/opt/spark/bin/spark-submit", "--master", "local[2]",
+                 "is/akis_iskelet.py", "--sablon", "satis", "--cikti", "s3")
+        try:
+            dan("su-isareti", konu, db, adet=20)
+            sonuc["kural_ve_gecikme"] = dan("kural", konu, db)
+            calistir("docker", "stop", konu)
+            sonuc["checkpoint_birikim"] = dan("biriktir", konu, db)
+            calistir("docker", "start", konu)
+            sonuc["checkpoint_dogrulama"] = dan("dogrula", konu, db)
+            satir = calistir(*compose, "exec", "-T", "spark", "/opt/spark/bin/spark-submit",
+                             "--master", "local[2]", "--conf", "spark.ui.enabled=false",
+                             "is/akis_s3_dogrula.py", db)
+            sonuc["s3_dogrulama"] = json.loads(satir.strip().splitlines()[-1])
+        finally:
+            calistir("docker", "stop", konu)
+            (klasor / "spark.log").write_text(calistir("docker", "logs", konu, stderr=True), encoding="utf-8")
+            calistir("docker", "rm", konu)
+            (klasor / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(klasor / "sonuc.json")
+        return
     sonuc["docker"] = json.loads(calistir("docker", "info", "--format",
                                         '{"cpu":{{.NCPU}},"bellek_bayt":{{.MemTotal}},"surum":{{json .ServerVersion}}}'))
     sonuc["kafka_bolumleri"] = dan("bolum", f"bolum-{kimlik}", "kullanilmiyor", adet=4000)
@@ -284,6 +310,8 @@ if __name__ == "__main__":
     p.add_argument("--adet", type=int, default=200)
     p.add_argument("--hiz", type=int, default=50)
     p.add_argument("--kanit", default="kanit/akis-deneyleri")
+    p.add_argument("--cikti", choices=("mongo", "s3"), default="mongo",
+                   help="s3 ile ayrı bir S3 ve MongoDB yeniden başlatma deneyi yapar.")
     p.add_argument("--kirilma", action="store_true", help="Yerel Kafka hizmetini geçici olarak durdur")
     a = p.parse_args()
     kapsayici(a) if a.adim else ana_makine(a)

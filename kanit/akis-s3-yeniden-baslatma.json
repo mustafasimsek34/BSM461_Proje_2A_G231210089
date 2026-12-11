@@ -1,0 +1,35 @@
+{
+  "makine": "Windows-11-10.0.26300-SP0",
+  "olay_saniye": 50,
+  "deneyler": [],
+  "kural_ve_gecikme": {
+    "stok_baslangic": 150,
+    "stok_son": 25,
+    "ayni_satis_kafka_kopyasi": 2,
+    "ayni_satis_defter_kaydi": 1,
+    "olaydan_mongodb_saniye": [
+      8.748,
+      5.204,
+      6.098
+    ],
+    "mongo_p99_ms": {
+      "sehir": 1.195,
+      "kritik": 1.549
+    },
+    "sorgu_tekrari": 200
+  },
+  "checkpoint_birikim": {
+    "spark_dururken_kafka_onayi": 1
+  },
+  "checkpoint_dogrulama": {
+    "olay": "yeniden-baslat",
+    "defter_kaydi": 1,
+    "stok_ve_ciro_defterle_uyumlu": true,
+    "checkpoint_id": "00503d4f-3157-4ccb-9d04-e01f6fd911e0"
+  },
+  "s3_dogrulama": {
+    "yol": "s3a://tablolar/satis-akis/deney_s3_20261211_045258_fd8d1",
+    "olay": "yeniden-baslat",
+    "delta_kaydi": 1
+  }
+}

@@ -278,6 +278,8 @@ def akis(a, olay, anahtar, r):
     p = Producer({"bootstrap.servers": KAFKA, "acks": a.acks, "enable.idempotence": idempotent,
                   "linger.ms": 20, "compression.type": "lz4", "partitioner": "murmur2"})
     oturum = uuid.uuid4().hex
+    if a.sablon == "satis":
+        print(f"Satış oturumu: {oturum}", flush=True)
     onay, hata = 0, 0
 
     def teslim(sonuc, mesaj):

@@ -54,7 +54,11 @@ Ciro, Türkiye günü başına artımlı bir takvim penceresi. Stok, ürün baş
 
 İki dakika, 50 olay/s hızındaki senaryo örneğinde %1 kayıp ve 30 saniye görünürlük hedeflerini karşıladı. Aynı deneyde Kafka bölüm başına en yoğun/ortalama oranı, ürün anahtarındaki 3,20’den sipariş kimliğinde 1,03’e düştü. [Akış sonuçları](../kanit/kendi-testim/akis-20261119-000304/20261119-000304-916aa/sonuc.json)
 
+Standart satış üreticisiyle yapılan ek Windows koşusunda `--gec-orani 0.05` ve `--gec-orani 0.30` ayrı ayrı 20 saniye, 50 olay/s çalıştırıldı. İki dakikalık watermark ile her koşuda 1.000 olay gönderildi ve 1.000 benzersiz olay deftere ulaştı. Spark her iki koşuda da sıfır geç kayıt düşüşü bildirdi. Yukarıdaki kontrollü deney gecikmeyi 120 saniye sınırına kadar yayarak sınır durumunu ayrıca ölçer. [Standart üretici ölçümü](../kanit/watermark-uretici.json)
+
 Kafka → Spark okuma ve MongoDB yazma Spark ofset commit edilmeden tekrar denenebilir. Olay defterinin benzersiz `_id` alanı aynı olayın ikinci kez kabulünü önler. Önceden kısmen yazılmış aynı batch, defterdeki batch kimliğinden yeniden hesaplanır. Ciro ve stok belgesinin artışı ve `son_batch` alanı aynı atomik MongoDB güncellemesindedir. Çökme halinde kabul edilen olayların sonuç etkisi tekilleşir. Farklı belgeler ve koleksiyonlar kısa süreli farklı batch'leri gösterebilir. MongoDB birimiyle Spark checkpoint birlikte saklanır ve tek yazıcıyla kullanılır.
+
+`--cikti s3` açıkken olaylar ayrıca S3 üzerindeki Delta tablosuna yazılır. Delta `MERGE` işlemi daha önce kaydedilmiş `siparis_id` değerlerini yeniden eklemez. MongoDB ve Delta ayrı işlemlerle yazılır. Mikro grup yarıda kalırsa Spark aynı checkpoint ile tekrar çalıştırır ve her yazıcı kendi çıktısını tekilleştirir. Bu garanti Kafka’da hâlâ mevcut, geçerli ve watermark tarafından kabul edilen olaylar için geçerlidir. Kontrollü deneyde Spark dururken Kafka bir satış olayını onayladı. Yeniden başlatınca aynı olay MongoDB’de bir kez ve Delta’da bir kez bulundu. Ciro ve stok olay defteriyle uyuştu. [S3 yeniden başlatma deneyi](../kanit/akis-s3-yeniden-baslatma.json)
 
 ## Z5 · Spark planı
 

@@ -1,0 +1,22 @@
+{
+  "konu": "watermark-cli-b1bea366c6",
+  "hiz": 50,
+  "sure": 20,
+  "watermark_dakika": 2,
+  "kosular": [
+    {
+      "gec_orani": 0.05,
+      "gonderilen": 1000,
+      "kafka_onayi": 1000,
+      "defter": 1000,
+      "gec_atilan": 0
+    },
+    {
+      "gec_orani": 0.3,
+      "gonderilen": 1000,
+      "kafka_onayi": 1000,
+      "defter": 1000,
+      "gec_atilan": 0
+    }
+  ]
+}

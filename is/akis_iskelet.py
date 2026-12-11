@@ -40,6 +40,7 @@ def main():
     kafka = (spark.readStream.format("kafka")
              .option("kafka.bootstrap.servers", KAFKA)
              .option("subscribe", args.konu).option("startingOffsets", "earliest")
+             .option("maxOffsetsPerTrigger", os.getenv("SATIS_BATCH_OLAY", "2000"))
              .option("failOnDataLoss", "true").load())
     sema = ("olay_zamani TIMESTAMP, siparis_id STRING, magaza_id INT, urun_id INT, "
             "adet INT, birim_fiyat DECIMAL(14,2), tur STRING")
@@ -63,7 +64,7 @@ def main():
     def yaz(batch, batch_id):
         kimlik = (checkpoint / "metadata").read_text(encoding="utf-8").splitlines()[0]
         depo.hazirla(json.loads(kimlik)["id"], args.konu, args.watermark, urunler)
-        depo.yaz(batch.toLocalIterator(), batch_id)
+        depo.yaz(batch.toLocalIterator(prefetchPartitions=True), batch_id)
 
     query = (olaylar.writeStream.foreachBatch(yaz).outputMode("append")
              .option("checkpointLocation", checkpoint.as_uri())

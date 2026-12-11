@@ -24,13 +24,17 @@ def goster(depo):
     if not stoklar:
         print("Kritik eşikte ürün yok.")
     print("Canlı satış panosu → http://localhost:8050/", flush=True)
+    return bool(sehirler)
 
 
 if __name__ == "__main__":
     depo = SatisDeposu(os.getenv("SATIS_DB", "satis_servis_v2"))
     try:
         while True:
-            goster(depo)
-            time.sleep(5)
+            if goster(depo):
+                time.sleep(5)
+            else:
+                while not depo.son_tarih():
+                    time.sleep(1)
     except KeyboardInterrupt:
         pass

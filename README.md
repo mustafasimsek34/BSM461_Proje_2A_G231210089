@@ -56,10 +56,12 @@ Listede `kafka`, `s3`, `s3-kur`, `spark`, `araclar`, `mongo`, `satis-pano` ve `s
 ```powershell
 docker compose --profile servis up -d --build --wait kafka s3 spark araclar mongo satis-pano
 docker compose --profile servis run --rm --no-deps s3-kur
+docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
+docker compose --profile servis up -d satis-akis
 docker compose --profile servis ps
 ```
 
-İlk komut bitene kadar bekleyin. İkinci komut S3 uyumlu yerel depoda `ham`, `islenmis` ve `tablolar` kovalarını oluşturup kapanır. Altı uzun süreli servisin çalışıyor olduğunu kontrol edin.
+Kovalar oluşturulunca ürün, mağaza ve başlangıç stokları hazırlanır. Spark akışını bu adımda başlatın. Böylece 4. adımdaki doğrulamalar sırasında akış da ısınır.
 
 Mevcut klonu güncellediyseniz doğrulamadan önce 3. adımdaki ilk komutu yeniden çalıştırarak Spark imajını hazırlayın.
 
@@ -80,12 +82,10 @@ docker compose exec -T araclar python araclar/senaryo.py --grup G231210089 --sab
 #### Terminal 1 — Olay üretimi
 
 ```powershell
-docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
-docker compose --profile servis up -d satis-akis
 docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 0
 ```
 
-İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 50 olay gönderir. `--sure 0` ile üretici, Terminal 1’de Ctrl+C ile durdurana kadar çalışır. Canlı tabloları izlemek için üreticiyi açık bırakıp Terminal 2’ye geçin.
+Üretici Kafka’ya saniyede yaklaşık 50 olay gönderir. `--sure 0` ile Terminal 1’de Ctrl+C ile durdurana kadar çalışır. Canlı tabloları izlemek için üreticiyi açık bırakıp Terminal 2’ye geçin.
 
 #### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
 

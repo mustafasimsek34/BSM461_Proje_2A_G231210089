@@ -66,33 +66,39 @@ Depoyla gelen `.env.canli.ornek` ilk gösterim için `satis-demo-01` Kafka konus
 
 #### Windows PowerShell
 
-PowerShell’i `docker-compose.yml` dosyasının bulunduğu proje klasöründe açın. İlk terminalde `hazirla` komutunu çalıştırın. Bu adım sıfırdan açılışta gerekli servisleri başlatır, S3 kovalarını ve boyut tablolarını hazırlar, sekiz bölümlü Kafka konusunu oluşturur. Daha önce 3. adımı yaptıysanız aynı servisleri kullanır.
+Her bilgisayarda bir kez, `docker-compose.yml` dosyasının bulunduğu proje klasöründe şu komutu çalıştırın.
 
 ```powershell
-.\bsm461-canli.cmd hazirla
+.\bsm461-canli.cmd kur
 ```
 
-İkinci terminalde aynı proje klasörünü açın ve Spark’ı başlatın.
+Bu komut, Git kullanıcı ayarlarına bu klonu açan `bsm461-canli` takma adını ekler. Klonu taşırsanız yeni konumunda `kur` komutunu tekrar çalıştırın. Bundan sonraki `git bsm461-canli` komutlarını herhangi bir klasörden çalıştırabilirsiniz.
+
+İlk terminalde `hazirla` komutunu çalıştırın. Gerekli servisler başlar, S3 kovaları ve boyut tabloları hazırlanır, sekiz bölümlü Kafka konusu açılır. Daha önce 3. adımı yaptıysanız aynı servisler kullanılır.
 
 ```powershell
-.\bsm461-canli.cmd akis
+git bsm461-canli hazirla
+```
+
+İkinci terminalde Spark’ı başlatın.
+
+```powershell
+git bsm461-canli akis
 ```
 
 İlk terminale dönüp üreticiyi açın. Üretici varsayılan olarak saniyede 50 olay gönderir ve Ctrl+C’ye kadar çalışır. Süre sınırı için komutun sonuna örneğin `-Sure 30` ekleyin. İlk açılışta Spark’ın bağımlılıkları indirmesi birkaç dakika sürebilir. Tablolar, Spark ilk olay grubunu işleyince dolmaya başlar.
 
 ```powershell
-.\bsm461-canli.cmd uret
+git bsm461-canli uret
 ```
 
-Üçüncü terminalde aynı proje klasörünü açın ve tabloları başlatın.
+Üçüncü terminalde tabloları başlatın.
 
 ```powershell
-.\bsm461-canli.cmd tablo
+git bsm461-canli tablo
 ```
 
 Betik varsa `.env` dosyasındaki proje adını kullanır ve canlı ayarlar için `.env.canli.ornek` üzerine isteğe bağlı `.env.canli` dosyasını uygular. Ayarları değiştirince `hazirla` ve `akis` adımlarını tekrar çalıştırın.
-
-**PowerShell başka bir klasörde açıkken.** Proje klasöründe bir kez `.\bsm461-canli.cmd kur` çalıştırın. Bu komut, Git kullanıcı ayarlarına bu klonu açan bir `bsm461-canli` takma adı ekler. Ardından herhangi bir klasörde `git bsm461-canli hazirla`, `git bsm461-canli akis`, `git bsm461-canli uret` ve `git bsm461-canli tablo` komutlarını aynı sırayla kullanabilirsiniz. Klonu taşırsanız yeni konumunda `kur` komutunu tekrar çalıştırın.
 
 #### macOS ve Linux
 
@@ -158,7 +164,7 @@ Bu komut kapsayıcıları kapatır ve verileri korur. Canlı gösterime devam et
 | --- | --- |
 | Docker motoruna bağlanılamıyor | Docker Desktop veya Linux’ta Docker hizmetini başlatın. 1. adımdaki `docker info` komutunu tekrar deneyin. |
 | `no configuration file provided` | PowerShell’de 5. adımdaki `bsm461-canli` komutlarını kullanın. Doğrudan Docker komutu için önce `docker-compose.yml` dosyasının bulunduğu klasöre geçin. |
-| `The argument ... to the -File parameter does not exist` | PowerShell’i proje klasöründe açın ve `.\bsm461-canli.cmd hazirla` çalıştırın. `bsm461-canli.cmd` görünmüyorsa GitHub’daki güncel sürümü alın. |
+| `.\bsm461-canli.cmd is not recognized` veya `The argument ... to the -File parameter does not exist` | Proje dışındaki bir terminalde `git bsm461-canli tablo` gibi Git komutlarını kullanın. İlk kurulum için proje klasöründe bir kez `.\bsm461-canli.cmd kur` çalıştırın. |
 | `couldn't find env file` | Varsayılan canlı ayarlar için 5. adımdaki komutları kullanın. Özel ayar kullanıyorsanız dosya adının tam olarak `.env.canli` olduğunu kontrol edin. |
 | Port veya kapsayıcı adı kullanımda | `docker ps` ile sahibini bulun. Bu kurulum 9092, 8333, 4040, 27017 ve 8050 portlarını kullanır. Eski kit çalışıyorsa kendi klasöründe kapatın. |
 | İlk imaj veya Spark paketi inmiyor | Docker’ın internet/proxy erişimini kontrol edip hata veren adımı tekrarlayın. Bellek yetersizliğinde Docker’a ayrılan belleği kontrol edin. |

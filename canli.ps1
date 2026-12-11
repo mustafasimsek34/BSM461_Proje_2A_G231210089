@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidateSet('hazirla', 'akis', 'uret', 'tablo')]
+    [ValidateSet('hazirla', 'akis', 'uret', 'tablo', 'kur')]
     [string] $Islem,
 
     [ValidateRange(1, 2147483647)]
@@ -11,6 +11,19 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ($Islem -eq 'kur') {
+    # Git for Windows, ! ile baslayan takma adlari sh ile calistirir.
+    $betikYolu = $PSCommandPath.Replace('\', '/').Replace("'", "'\''")
+    $gitKomutu = "!exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File '$betikYolu'"
+    & git config --global --replace-all alias.bsm461-canli $gitKomutu
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git komutu kaydedilemedi ($LASTEXITCODE)."
+    }
+    Write-Host 'Artik herhangi bir klasorde git bsm461-canli hazirla komutunu kullanabilirsiniz.'
+    return
+}
+
 $composeArgs = @('compose', '--project-directory', $PSScriptRoot,
     '-f', (Join-Path $PSScriptRoot 'docker-compose.yml'))
 

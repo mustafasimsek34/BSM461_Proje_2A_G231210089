@@ -85,7 +85,7 @@ docker compose --profile servis up -d satis-akis
 docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 500 --sure 60
 ```
 
-İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 500 olay gönderir. `--sure 0` ile üretici **Ctrl+C** tuşlarına basana kadar çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin.
+İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 500 olay gönderir. toplamda 60 saniye çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin.
 
 #### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
 

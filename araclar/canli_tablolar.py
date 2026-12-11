@@ -23,6 +23,7 @@ def goster(depo):
         print(f"{r['_id']:<12} {r['baslangic_stok']:>12} {r['stok']:>14}")
     if not stoklar:
         print("Kritik eşikte ürün yok.")
+    print("Canlı satış panosu → http://localhost:8050/", flush=True)
 
 
 if __name__ == "__main__":

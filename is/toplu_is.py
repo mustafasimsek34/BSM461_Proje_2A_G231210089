@@ -20,6 +20,7 @@ spark = (SparkSession.builder
          .config("spark.sql.shuffle.partitions", "8")
          .getOrCreate())
 spark.sparkContext.setLogLevel("WARN")
+print("Spark UI → http://localhost:4040/", flush=True)
 
 os.makedirs(a.kanit, exist_ok=True)
 olcumler = []

@@ -446,7 +446,9 @@ def uret(a):
         for baslik, sure, maddeler, gorsel, yan_panel in slaytlar:
             if slayt:
                 slayt.append(PageBreak())
-            slayt.extend([yazi(sure if konusmacili else sure.split(" · ", 1)[0], stil(12, True)), yazi(baslik, stil(28, True))])
+            if konusmacili:
+                slayt.append(yazi(sure.split(" · ", 1)[1], stil(12, True)))
+            slayt.append(yazi(baslik, stil(28, True)))
             if yan_panel:
                 metin = [yazi(m, stil(16)) for m in maddeler]
                 panel = Table([[metin, yan_panel]], colWidths=[16.0 * cm, 9.3 * cm], hAlign="LEFT")

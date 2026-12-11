@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+/.env
 spark-warehouse/
 OdevDosyasi-SXfIqAHJHE2o2b3SVcVxbA.pdf

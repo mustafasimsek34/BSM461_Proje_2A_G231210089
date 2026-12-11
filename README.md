@@ -28,17 +28,43 @@ docker info --format '{{.OSType}}'
 
 ### 2. Projeyi GitHub’dan alın
 
-Terminali projeyi saklamak istediğiniz, yazma izniniz olan bir klasörde açın. Aşağıdaki komutlar Windows PowerShell, macOS Terminal ve Linux Bash için ortaktır. Sonraki tüm komutları `docker-compose.yml` ile aynı klasörde çalıştırın.
+**Aynı bilgisayarda daha önce çalıştırdıysanız**, önce eski klonda `docker compose --profile arama --profile pano --profile servis down` çalıştırın. Bu komut eski kapsayıcı adlarını ve portları boşaltır, veri birimlerini saklar. İki klonu sırayla çalıştırın.
+
+Terminali projeyi saklamak istediğiniz, yazma izniniz olan bir klasörde açın. Sonraki adımları yeni klonun kökünde, `docker-compose.yml` dosyasının yanında çalıştırın.
 
 ```sh
 git clone https://github.com/mustafasimsek34/BSM461_Proje_2A_G231210089.git
 cd BSM461_Proje_2A_G231210089
+```
+
+**İlk Docker kurulum komutundan önce** yeni klona ayrı bir Compose proje adı verin. Bu ad, Kafka, MongoDB ve Spark checkpoint için ayrı veri birimleri açar. Proje kökünden verdiğiniz Compose komutları aynı `.env` dosyasını kullanır.
+
+Windows PowerShell:
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) {
+    $kimlik = [guid]::NewGuid().ToString('N').Substring(0, 12)
+    "COMPOSE_PROJECT_NAME=bsm461-temiz-$kimlik" | Set-Content -LiteralPath .env -Encoding ascii
+}
+Get-Content -LiteralPath .env | Select-String '^COMPOSE_PROJECT_NAME='
+```
+
+macOS Terminal veya Linux Bash:
+
+```sh
+if [ ! -e .env ]; then
+  printf 'COMPOSE_PROJECT_NAME=bsm461-temiz-%s-%s\n' "$(date +%Y%m%d%H%M%S)" "$RANDOM" > .env
+fi
+grep '^COMPOSE_PROJECT_NAME=' .env
+```
+
+`.env` dosyası önceden varsa ve komut proje adı göstermiyorsa dosyayı açıp daha önce kullanılmamış bir `COMPOSE_PROJECT_NAME` ekleyin. Mevcut denemeye devam ederken proje adını aynı tutun.
+
+```sh
 docker compose --profile servis config --services
 ```
 
-Listede `kafka`, `s3`, `s3-kur`, `spark`, `araclar`, `mongo`, `satis-pano` ve `satis-akis` bulunmalı. Varsayılan kurulum için .env dosyası veya bulut hesabı gerekmez.
-
-**Daha önce aynı bilgisayarda kiti çalıştırdıysanız:** Yeni klasör tek başına temiz veri sağlamaz. Eski proje klasöründe `docker compose --profile arama --profile pano --profile servis down` ile eski kapsayıcıları kapatın. Yeni klonun kökünde `.env` adlı dosyaya tek satır olarak örneğin `COMPOSE_PROJECT_NAME=bsm461-temiz-01` yazın. Her temiz denemede daha önce kullanmadığınız bir ad seçin. Böylece eski veriler korunur ve yeni veri birimleri açılır. Sabit kapsayıcı adları nedeniyle iki kopyayı aynı anda çalıştırmayın.
+Listede `kafka`, `s3`, `s3-kur`, `spark`, `araclar`, `mongo`, `satis-pano` ve `satis-akis` bulunmalı.
 
 ### 3. Servisleri açın ve depolamayı hazırlayın
 

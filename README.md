@@ -76,6 +76,19 @@ docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sab
 
 #### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
 
+PowerShell’de aşağıdaki komut çalışan pano kapsayıcısını servis etiketinden bulur. Herhangi bir klasörden çalıştırabilirsiniz.
+
+```powershell
+$pano = @(docker ps -q --filter "label=com.docker.compose.service=satis-pano")
+if ($pano.Count -eq 1) {
+    docker exec -it $pano[0] python -u /kit/araclar/canli_tablolar.py
+} else {
+    Write-Host "Tek bir satis-pano servisi çalışmalı. Bulunan: $($pano.Count)"
+}
+```
+
+macOS ve Linux’ta proje kökünden şu komutu kullanabilirsiniz:
+
 ```sh
 docker compose --profile servis exec satis-pano python -u araclar/canli_tablolar.py
 ```
@@ -89,6 +102,17 @@ Betik beş saniyede bir zaman damgası ve iki tablo yazdırır. Önceki çıktı
 İlk iki terminal çalışmaya devam edebilir. Temiz kurulumda önce aşağıdaki **6. adımın iki komutunu Terminal 3’te** çalıştırın. Toplu iş sırasında [Spark UI](http://localhost:4040/) açılır. İş sonuçlarını yazdıktan sonra arayüz 180 saniye daha açık kalır. **Jobs** sekmesi işleri, **Stages** sekmesi aşamaları ve görev sürelerini gösterir.
 
 Toplu analiz daha önce bu Docker ortamında tamamlandıysa mevcut Delta tablosundan arayüzü yeniden açmak için Terminal 3’te yalnızca şu komutu çalıştırın:
+
+```powershell
+$spark = @(docker ps -q --filter "label=com.docker.compose.service=spark")
+if ($spark.Count -eq 1) {
+    docker exec -it $spark[0] /opt/spark/bin/spark-submit --master "local[2]" /kit/is/spark_ui_is.py --bekle 600
+} else {
+    Write-Host "Tek bir spark servisi çalışmalı. Bulunan: $($spark.Count)"
+}
+```
+
+Bu PowerShell komutu herhangi bir klasörden çalışır. macOS ve Linux’ta proje kökünden şu komutu kullanabilirsiniz:
 
 ```sh
 docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/spark_ui_is.py --bekle 600

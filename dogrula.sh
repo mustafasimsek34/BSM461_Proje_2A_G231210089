@@ -28,7 +28,7 @@ durum=$?
 
 if [ "${1:-}" = "--tam" ]; then
   echo
-  echo "── Spark denemesi (ilk seferde kütüphaneler indirilir) ──────"
+  echo "── Spark denemesi (Kafka, S3 ve Delta Lake) ──────"
   docker compose exec -T spark spark-submit is/dogrula_spark.py 2>&1 | grep -E '✅|🎉|Error|Exception' || durum=1
 fi
 exit $durum

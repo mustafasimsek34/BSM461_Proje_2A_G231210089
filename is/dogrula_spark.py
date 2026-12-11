@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Spark'ın S3'e, Delta Lake'e ve Kafka'ya ulaşabildiğini dener.
    docker compose exec spark spark-submit is/dogrula_spark.py
-İlk çalıştırmada kütüphaneler indirildiği için birkaç dakika sürebilir."""
+Bağlayıcılar Spark imajının içinde gelir."""
 from pyspark.sql import SparkSession
 
 spark = SparkSession.builder.appName("kit-dogrulama").getOrCreate()

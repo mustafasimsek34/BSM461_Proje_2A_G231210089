@@ -189,14 +189,11 @@ services:
     profiles: ["servis"]
     command: ["/opt/spark/bin/spark-submit", "--master", "local[2]", "is/akis_iskelet.py", "--sablon", "satis"]
     working_dir: /kit
-    ports:
-      - "127.0.0.1:4041:4040"
     environment:
       SATIS_DB: "${SATIS_DB:-satis_servis_v2}"
       SATIS_KONU: "${SATIS_KONU:-satislar-v2}"
       SATIS_WATERMARK: "${SATIS_WATERMARK:-2 minutes}"
       SATIS_TETIKLEME: "${SATIS_TETIKLEME:-5 seconds}"
-      SATIS_CIKTI: "${SATIS_CIKTI:-mongo}"
     volumes:
       - .:/kit:ro
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro

@@ -1,7 +1,5 @@
 """Panonun MongoDB sorgularını terminale beş saniyede bir, alt alta yazdırır."""
-import argparse
 import os
-import re
 import time
 from datetime import datetime
 
@@ -28,20 +26,7 @@ def goster(depo):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--oturum", help="Satış üreticisinin yazdırdığı oturum kimliği.")
-    parser.add_argument("--gonderilen", type=int, help="Üreticinin raporladığı benzersiz olay sayısı.")
-    args = parser.parse_args()
-    if (args.oturum is None) != (args.gonderilen is None):
-        parser.error("--oturum ve --gonderilen birlikte verilmelidir.")
-    if args.oturum and (not re.fullmatch(r"[a-f0-9]{32}", args.oturum) or args.gonderilen < 0):
-        parser.error("Geçerli üretici oturumu ve negatif olmayan olay sayısı girin.")
     depo = SatisDeposu(os.getenv("SATIS_DB", "satis_servis_v2"))
-    if args.oturum:
-        kayitlar = depo.db.olay.count_documents({"_id": {"$regex": f"^{args.oturum}-"}})
-        print(f"Gönderilen: {args.gonderilen} | Defterdeki benzersiz olay: {kayitlar} "
-              f"| Henüz defterde görünmeyen: {args.gonderilen - kayitlar}")
-        raise SystemExit(0)
     try:
         while True:
             goster(depo)

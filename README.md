@@ -28,7 +28,7 @@ docker info --format '{{.OSType}}'
 
 ### 2. Projeyi GitHub’dan alın
 
-Terminali projeyi saklamak istediğiniz, yazma izniniz olan bir klasörde açın. Aşağıdaki komutlar Windows PowerShell, macOS Terminal ve Linux Bash için ortaktır. Doğrudan `docker compose` ile başlayan komutları `docker-compose.yml` ile aynı klasörde çalıştırın.
+Terminali projeyi saklamak istediğiniz, yazma izniniz olan bir klasörde açın. Aşağıdaki komutlar Windows PowerShell, macOS Terminal ve Linux Bash için ortaktır. Sonraki tüm komutları `docker-compose.yml` ile aynı klasörde çalıştırın.
 
 ```sh
 git clone https://github.com/mustafasimsek34/BSM461_Proje_2A_G231210089.git
@@ -60,86 +60,47 @@ docker compose exec -T araclar python araclar/senaryo.py --grup G231210089 --sab
 
 İlk çıktıda Kafka, S3, DuckDB ve **MongoDB** başarılı olmalı. Elasticsearch bu şablonda isteğe bağlıdır. İkinci çıktı Spark’ın S3’e yazıp okuduğunu, Delta sürümünü ve Kafka okumasını doğrular. Sonunda “Spark tarafı çalışıyor” görünür. Son komut grubun senaryo kartını verir. Yönergedeki ortam ekran görüntüsünü almak için Bash bulunan sistemlerde (Windows’ta Git Bash) depo kökünden `bash dogrula.sh --tam` da çalıştırabilirsiniz.
 
-### 5. Ayrı terminallerde satış akışı ve pano
+### 5. Canlı gösterim: iki terminal ve satış panosu
 
-Depoyla gelen `.env.canli.ornek` ilk gösterim için `satis-demo-01` Kafka konusunu ve `satis_demo_01` MongoDB veritabanını seçer. Yeni bir deney için proje kökünde bu dosyayı `.env.canli` adıyla kopyalayın ve hem konu hem veritabanı adındaki `01` değerini değiştirin. Aynı denemeyi yeniden başlatırken aynı ayarları kullanın. Konuyu ve veritabanını birlikte değiştirmek yeni bir checkpoint oluşturur.
+Önce 1–4. adımları tamamlayın. Her terminali aynı klonun kökünde, `docker-compose.yml` dosyasının bulunduğu klasörde açın. VS Code kullanıyorsanız proje klasörünü açtıktan sonra **Terminal → Yeni Terminal** ile ikinci veya üçüncü pencereyi oluşturabilirsiniz.
 
-#### Windows PowerShell
-
-Her bilgisayarda bir kez, `docker-compose.yml` dosyasının bulunduğu proje klasöründe şu komutu çalıştırın.
-
-```powershell
-.\bsm461-canli.cmd kur
-```
-
-Bu komut, Git kullanıcı ayarlarına bu klonu açan `bsm461-canli` takma adını ekler. Klonu taşırsanız yeni konumunda `kur` komutunu tekrar çalıştırın. Bundan sonraki `git bsm461-canli` komutlarını herhangi bir klasörden çalıştırabilirsiniz.
-
-İlk terminalde `hazirla` komutunu çalıştırın. Gerekli servisler başlar, S3 kovaları ve boyut tabloları hazırlanır, sekiz bölümlü Kafka konusu açılır. Daha önce 3. adımı yaptıysanız aynı servisler kullanılır.
-
-```powershell
-git bsm461-canli hazirla
-```
-
-İkinci terminalde Spark’ı başlatın.
-
-```powershell
-git bsm461-canli akis
-```
-
-İlk terminale dönüp üreticiyi açın. Üretici varsayılan olarak saniyede 50 olay gönderir ve Ctrl+C’ye kadar çalışır. Süre sınırı için komutun sonuna örneğin `-Sure 30` ekleyin. İlk açılışta Spark’ın bağımlılıkları indirmesi birkaç dakika sürebilir. Tablolar, Spark ilk olay grubunu işleyince dolmaya başlar.
-
-```powershell
-git bsm461-canli uret
-```
-
-Üçüncü terminalde tabloları başlatın.
-
-```powershell
-git bsm461-canli tablo
-```
-
-Betik varsa `.env` dosyasındaki proje adını kullanır ve canlı ayarlar için `.env.canli.ornek` üzerine isteğe bağlı `.env.canli` dosyasını uygular. Ayarları değiştirince `hazirla` ve `akis` adımlarını tekrar çalıştırın.
-
-#### macOS ve Linux
-
-Önce 1–4. adımları tamamlayın. Her yeni terminalde proje köküne geçin. Komutlar varsayılan canlı ayarları kullanır. Özel bir deneyde canlı Compose komutlarındaki `.env.canli.ornek` yolundan sonra `--env-file .env.canli` ekleyin ve üretici ile Kafka komutlarındaki konu adını da güncelleyin. Klon için ayrıca `.env` dosyasında proje adı tanımladıysanız onu ilk `--env-file .env` olarak ekleyin.
-
-**Terminal 1 — Kafka konusunu hazırla ve olay üret**
-
-Önce başlangıç tablolarını ve sekiz bölümlü konuyu oluşturun. Yeni konu adıyla başlamak eski konu, checkpoint ve verilerin korunmasını sağlar.
+#### Terminal 1 — Olay üretimi
 
 ```sh
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
-docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic satis-demo-01 --partitions 8 --replication-factor 1
-docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic satis-demo-01
+docker compose --profile servis up -d satis-akis
+docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 0
 ```
 
-Terminal 2’de Spark’ı başlattıktan sonra geri dönüp üreticiyi çalıştırın. `--sure 0` üretimi Ctrl+C’ye kadar sürdürür.
+İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 50 olay gönderir. `--sure 0` ile üretici **Ctrl+C** tuşlarına basana kadar çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin. Bir dakikalık deneme için son komutta `--sure 60` kullanabilirsiniz.
+
+#### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
 
 ```sh
-docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --konu satis-demo-01 --hiz 50 --sure 0
+docker compose --profile servis exec satis-pano python -u araclar/canli_tablolar.py
 ```
 
-**Terminal 2 — Spark akış işini çalıştır**
+Betik beş saniyede bir zaman damgası ve iki tablo yazdırır. Önceki çıktılar terminal geçmişinde kalır. İlk tabloda her şehrin günlük cirosu ve işlem sayısı, ikincide stoğu 20 veya altına düşen ürünlerin sayısı ve en düşük stoklu ilk 10 ürün görünür. İlk Spark grubu işlenirken satış tablosu kısa süre boş kalabilir.
+
+**Canlı kontrol:** Tarayıcıda [satış panosunu](http://localhost:8050/) açın. Terminal 1’de gönderilen olay sayısı artarken Terminal 2’de aynı şehrin iki farklı zamandaki işlem sayısını karşılaştırın. Panoda son yazılan grubun ilerlediğini ve en az bir şehirde pozitif ciro oluştuğunu kontrol edin. Kodu en az yazan ekip üyesi temiz kurulum kanıtı için bu çıktıları ve pano görüntüsünü kaydeder.
+
+#### Terminal 3 (isteğe bağlı) — Spark UI ve toplu analiz
+
+İlk iki terminal çalışmaya devam edebilir. Temiz kurulumda önce aşağıdaki **6. adımın iki komutunu Terminal 3’te** çalıştırın. Toplu iş sırasında [Spark UI](http://localhost:4040/) açılır. İş sonuçlarını yazdıktan sonra arayüz 180 saniye daha açık kalır. **Jobs** sekmesi işleri, **Stages** sekmesi aşamaları ve görev sürelerini gösterir.
+
+Toplu analiz daha önce bu Docker ortamında tamamlandıysa mevcut Delta tablosundan arayüzü yeniden açmak için Terminal 3’te yalnızca şu komutu çalıştırın:
 
 ```sh
-docker compose --env-file .env.canli.ornek --profile servis up -d --build satis-pano
-docker compose --env-file .env.canli.ornek --profile servis up --no-deps --build satis-akis
+docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/spark_ui_is.py --bekle 600
 ```
 
-**Terminal 3 — Ciro ve stok tablolarını izle**
+`SPARK_UI_HAZIR` göründüğünde 4040 adresini açın. Bu oturum 10 dakika açık kalır. 8050 canlı satış panosudur; 4040 yalnızca `spark` kapsayıcısında etkin bir Spark uygulaması varken yanıt verir.
 
-```sh
-docker compose --env-file .env.canli.ornek --profile servis exec satis-pano python -u araclar/canli_tablolar.py
-```
+**Gösterimi bitirme:** Terminal 1’de **Ctrl+C** ile üreticiyi durdurun. Son olayların tablolara yansımasını bekleyip Terminal 2’de **Ctrl+C** ile ekran çıktısını bitirin. Terminal 3’te toplu sonuçları kaydetmek istiyorsanız işin tamamlanmasını bekleyin. Servisleri kapatmak için 7. adıma geçin.
 
-İki tablo her beş saniyede bir, önceki çıktılar silinmeden alt alta yazılır. Satışlar geldikçe şehirlerin işlem sayısı ve cirosu artar. Satış stoğu azaltır, iade ve stok girişi artırır. Stoğu **20 adet veya altına** düşen ürünler kritik listede görünür. Aynı sonuçları tarayıcıda da izleyebilirsiniz. [Satış panosu](http://localhost:8050/)
-
-Terminal 2’deki `SPARK_PROGRESS` satırlarında işlenen olayları izleyin. Spark Türkiye saatine göre günlük şehir cirosunu ve ürünlerin anlık kritik stoğunu hesaplar. İş beş saniyede bir yeni sonuç yazar. İki dakikalık watermark geç olay kabulü ve tekilleştirme durumuna uygulanır. Canlı arayüzde **Structured Streaming** sekmesini açın. [Canlı Spark UI](http://localhost:4041/)
-
-Mesaj anahtarı `siparis_id`. Sekiz bölümle, senaryodaki 12.000 olay/s ortalama için ideal dağılımda bölüm başına 1.500 olay/s, 96.000 olay/s tepe için 12.000 olay/s gerekir. Bölüm başına sürdürülebilir 12.000 olay/s üretim yükünde ayrıca sınanmalıdır. Sekiz bölüm bu projenin yerel deneyinde anahtar dağılımını karşılaştırmak için kullanıldı. [Bölümleme deneyi ve karar](analiz/tasarim.md#z3-ve-z8--kafka-watermark-ve-tekrarlar)
-
-**Gösterimi bitirme.** Önce Terminal 1’de üreticiyi Ctrl+C ile durdurun. Son olaylar işlendiğinde Terminal 3’te tabloyu ve ardından Terminal 2’de Spark işini Ctrl+C ile durdurun. Toplu Spark UI, 6. adımdaki toplu iş çalışırken [4040 portundan](http://localhost:4040/) açılır.
+- **Ciro** yalnızca satış olaylarından hesaplanır. Şehir mağaza boyutundan, gün olay zamanından ve Türkiye saatinden gelir. İade oranı toplu analizde ayrıca gösterilir. MongoDB ciroyu kuruş cinsinden tamsayı olarak saklar.
+- **Stok** ürün başına tüm zinciri kapsar. Başlangıç değeri `s3://ham/satis_baslangic_stok.csv` dosyasından gelir. Satış stoğu düşürür, iade ve stok girişi artırır. **20 adet ve altı** kritik olarak gösterilir. Negatif değer, başlangıç değeri ve hareketler üzerinden hesaplanan açığı gösterir.
+- **Hata ve yeniden başlatma** için `docker compose --profile servis restart satis-akis` kullanın. Aynı `spark-checkpoint` ve `mongo-veri` birimleri birlikte korunur. Yeni deney için yeni konu, MongoDB veritabanı ve checkpoint kullanılır. Yeni kodun konusu `satislar-v2` olduğu için önceki `satislar` konusu ayrı kalır.
 
 ### 6. Toplu analizi çalıştırın
 
@@ -158,14 +119,11 @@ Küçük denemenin sonuçları bilgisayarınızda `kanit/yerel-toplu/` altında 
 docker compose --profile servis down
 ```
 
-Bu komut kapsayıcıları kapatır ve verileri korur. Canlı gösterime devam etmek için aynı deney ayarlarıyla 5. adımı izleyin. Yalnız toplu analiz için önce 3. adımla servisleri açın. `down -v` proje veri birimlerini de siler.
+Bu komut kapsayıcıları kapatır ve verileri korur. Daha sonra mevcut verilerle devam etmek için `docker compose --profile servis up -d` çalıştırın. `down -v` proje veri birimlerini de siler.
 
 | Belirti | Kontrol |
 | --- | --- |
 | Docker motoruna bağlanılamıyor | Docker Desktop veya Linux’ta Docker hizmetini başlatın. 1. adımdaki `docker info` komutunu tekrar deneyin. |
-| `no configuration file provided` | PowerShell’de 5. adımdaki `bsm461-canli` komutlarını kullanın. Doğrudan Docker komutu için önce `docker-compose.yml` dosyasının bulunduğu klasöre geçin. |
-| `.\bsm461-canli.cmd is not recognized` veya `The argument ... to the -File parameter does not exist` | Proje dışındaki bir terminalde `git bsm461-canli tablo` gibi Git komutlarını kullanın. İlk kurulum için proje klasöründe bir kez `.\bsm461-canli.cmd kur` çalıştırın. |
-| `couldn't find env file` | Varsayılan canlı ayarlar için 5. adımdaki komutları kullanın. Özel ayar kullanıyorsanız dosya adının tam olarak `.env.canli` olduğunu kontrol edin. |
 | Port veya kapsayıcı adı kullanımda | `docker ps` ile sahibini bulun. Bu kurulum 9092, 8333, 4040, 27017 ve 8050 portlarını kullanır. Eski kit çalışıyorsa kendi klasöründe kapatın. |
 | İlk imaj veya Spark paketi inmiyor | Docker’ın internet/proxy erişimini kontrol edip hata veren adımı tekrarlayın. Bellek yetersizliğinde Docker’a ayrılan belleği kontrol edin. |
 | Pano boş veya açılmıyor | `docker compose --profile servis ps -a` ve `docker compose --profile servis logs --tail 80 satis-akis satis-pano` çalıştırın. Boyut tablolarının oluşturulduğunu ve üreticinin olay gönderdiğini kontrol edin. |
@@ -194,37 +152,12 @@ python araclar/spark_ui_kanit.py --kanit kanit/yerel-toplu
 python analiz/grafikler.py --kanit kanit/yerel-toplu
 ```
 
-### Watermark ve yeniden başlatma deneyleri
-
-**Watermark.** Sürekli üreticiyi durdurun. 5. adımda hazırladığınız Spark işini açık tutup Terminal 1’de eşit hız ve süreyle şu iki koşuyu yapın. Buradaki konu adını kendi deney konunuzla eşleştirin. Karşılaştırmada kusurlu kayıtları kapatıyoruz. Böylece gönderim başarılı ve Spark’ın Kafka geriliği sıfır olduğunda deftere girmeyen geç kayıtları ayrı inceleyebilirsiniz.
-
-```sh
-docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --konu satis-demo-01 --hiz 50 --sure 60 --gec-orani 0.05 --kirli-orani 0
-docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --konu satis-demo-01 --hiz 50 --sure 60 --gec-orani 0.30 --kirli-orani 0
-```
-
-Her koşunun **Satış oturumu** ve **Üretilen** değerini not alın. Spark günlüğünde son grubun Kafka geriliği sıfıra indiğinde Terminal 3’te aşağıdaki komutta örnek kimliği kendi oturum kimliğinizle, `3000` değerini de kendi çıktınızla değiştirin. Kaynak satırları veya Kafka onayları tekrarları içerebilir. MongoDB olay defteri `siparis_id` başına bir kayıt tutar. `SPARK_PROGRESS` içindeki `numRowsDroppedByWatermark` alanı geç kayıt düşüşünü, `numDroppedDuplicateRows` ise Spark durumundaki tekrarları gösterir.
-
-```sh
-docker compose --profile servis exec -T satis-pano python araclar/canli_tablolar.py --oturum 0123456789abcdef0123456789abcdef --gonderilen 3000
-```
-
-**S3 ile yeniden başlatma.** Ayrı bir deney için `.env.canli.ornek` dosyasını `.env.canli` adıyla kopyalayın, yeni konu ve veritabanı adı seçin ve `SATIS_CIKTI=s3` yazın. Bu ayar, Spark’a `--cikti s3` seçeneğiyle aynı çıktı modunu verir. 5. adımdaki canlı akış adımlarını izleyin. Terminal 2’de Spark’ı Ctrl+C ile durdurun. Terminal 1’de üretici çalışırken birkaç olayın Kafka tarafından kabul edilmesini bekleyip Terminal 2’de aynı Spark başlatma komutunu yeniden çalıştırın. Aynı konu, veritabanı ve checkpoint korunmalı. Delta çıktısı `s3a://tablolar/satis-akis/<SATIS_DB>` altında oluşur.
-
-S3 çıkışını kontrollü bir olay üzerinde sayan otomatik deney için önce `docker compose --profile servis build satis-akis`, ardından aşağıdaki komutu çalıştırın. Deney ayrı bir konu açar, Spark dururken `yeniden-baslat` olayını gönderir ve yeniden başladıktan sonra hem MongoDB’de hem Delta’da bir kez kaydedildiğini doğrular. Dosyanın yolu sonunda yazılır.
-
-```sh
-python araclar/akis_deneyi.py --cikti s3
-```
-
-Spark, Kafka ofsetlerini checkpoint ile sürdürür. Başarısız mikro gruplar tekrar işlenebilir. S3 Delta tablosuna `siparis_id` anahtarıyla yalnızca yeni olaylar eklenir. MongoDB olay defteri ve mikro grup kimliğiyle ciro ve stok güncellemelerini tekilleştirir. Böylece Kafka’da saklanan ve watermark tarafından kabul edilen olayların her iki depodaki sonucu bir kez uygulanır. İki depo yazımı ayrı işlemlerle tamamlanır. [Yeniden başlatma ölçümü](kanit/akis-s3-yeniden-baslatma.json)
-
 Kesinti deneyini kendi yerel test ortamınızda çalıştırın. Normal akış işini önce durdurun, deney bitince tekrar açın.
 
 ```sh
 docker compose --profile servis stop satis-akis
 python araclar/akis_deneyi.py --adet 200 --hiz 50 --kirilma
-docker compose --profile servis start satis-akis
+docker compose --profile servis up -d satis-akis
 ```
 
 Delta deneyi için aşağıdaki komutlardan **işletim sisteminize uygun olanı**, üç milyon satırlık toplu işlem tamamlandıktan sonra çalıştırın.

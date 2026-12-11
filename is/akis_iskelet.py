@@ -5,7 +5,6 @@ import os
 import sys
 from pathlib import Path
 
-from delta.tables import DeltaTable
 from pyspark.sql import SparkSession, functions as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "araclar"))
@@ -21,8 +20,6 @@ def main():
     parser.add_argument("--checkpoint", default=os.getenv("SATIS_CHECKPOINT"))
     parser.add_argument("--watermark", default=os.getenv("SATIS_WATERMARK", "2 minutes"))
     parser.add_argument("--tetikleme", default=os.getenv("SATIS_TETIKLEME", "5 seconds"))
-    parser.add_argument("--cikti", choices=["mongo", "s3"], default=os.getenv("SATIS_CIKTI", "mongo"),
-                        help="s3 seçildiğinde MongoDB panosuna ek olarak Delta olay tablosu yazılır.")
     args = parser.parse_args()
     checkpoint = Path(args.checkpoint or f"/checkpoint/{args.veritabani}").resolve()
     spark = (SparkSession.builder.appName("akis-satis")
@@ -62,27 +59,11 @@ def main():
                        F.date_format("olay_zamani", "yyyy-MM-dd").alias("tarih"),
                        (F.col("birim_fiyat") * 100 * F.col("adet")).cast("long").alias("kurus")))
     depo = SatisDeposu(args.veritabani)
-    delta = None
-    if args.cikti == "s3":
-        yol = f"s3a://tablolar/satis-akis/{args.veritabani}"
-        if not DeltaTable.isDeltaTable(spark, yol):
-            spark.createDataFrame([], olaylar.schema).write.format("delta").mode("errorifexists").save(yol)
-        delta = DeltaTable.forPath(spark, yol)
 
     def yaz(batch, batch_id):
         kimlik = (checkpoint / "metadata").read_text(encoding="utf-8").splitlines()[0]
         depo.hazirla(json.loads(kimlik)["id"], args.konu, args.watermark, urunler)
-        if delta is None:
-            depo.yaz(batch.toLocalIterator(), batch_id)
-            return
-        batch.persist()
-        try:
-            if not batch.isEmpty():
-                (delta.alias("hedef").merge(batch.alias("olay"), "hedef.siparis_id = olay.siparis_id")
-                 .whenNotMatchedInsertAll().execute())
-            depo.yaz(batch.toLocalIterator(), batch_id)
-        finally:
-            batch.unpersist()
+        depo.yaz(batch.toLocalIterator(), batch_id)
 
     query = (olaylar.writeStream.foreachBatch(yaz).outputMode("append")
              .option("checkpointLocation", checkpoint.as_uri())

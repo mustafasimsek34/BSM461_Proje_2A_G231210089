@@ -82,10 +82,10 @@ docker compose exec -T araclar python araclar/senaryo.py --grup G231210089 --sab
 ```powershell
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --boyutlar
 docker compose --profile servis up -d satis-akis
-docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 50 --sure 0
+docker compose exec araclar python -u araclar/uretici.py --grup G231210089 --sablon satis --hiz 500 --sure 60
 ```
 
-İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 50 olay gönderir. `--sure 0` ile üretici **Ctrl+C** tuşlarına basana kadar çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin. Bir dakikalık deneme için son komutta `--sure 60` kullanabilirsiniz.
+İlk komut ürünleri, mağazaları ve başlangıç stoklarını hazırlar. Son komut Kafka’ya saniyede yaklaşık 500 olay gönderir. `--sure 0` ile üretici **Ctrl+C** tuşlarına basana kadar çalışır. Terminal 1’i açık bırakıp Terminal 2’ye geçin.
 
 #### Terminal 2 — Ciro ve stok tablolarını alt alta yazdırma
 

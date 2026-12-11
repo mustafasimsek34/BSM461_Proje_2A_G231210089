@@ -8,7 +8,7 @@
 
 ### 1. Bilgisayarı hazırlayın
 
-Kit için en az **8 GB sistem belleği** ve Docker’a ayrılmış **5 GB bellek** gerekir. İlk kurulumda Docker imajları, Python paketleri, DuckDB eklentisi ve Spark bağımlılıkları internetten iner. Canlı hat ve toplu analiz için Git ve Linux kapsayıcıları çalıştıran Docker yeterlidir. Java, Spark, Kafka, MongoDB ve Python proje imajlarında gelir.
+Kit için en az **8 GB sistem belleği** ve Docker’a ayrılmış **5 GB bellek** gerekir. İlk kurulumda Docker imajları, Python paketleri, DuckDB eklentisi internetten iner. Spark’ın Kafka, S3 ve Delta bağlayıcıları imaj hazırlanırken indirilir. Aynı bilgisayardaki sonraki klonlar bu imajı kullanır. Canlı hat ve toplu analiz için Git ve Linux kapsayıcıları çalıştıran Docker yeterlidir. Java, Spark, Kafka, MongoDB ve Python proje imajlarında gelir.
 
 | Sistem | Kurulum | Terminal |
 | --- | --- | --- |
@@ -76,6 +76,8 @@ docker compose --profile servis ps
 
 İlk komut bitene kadar bekleyin. İkinci komut S3 uyumlu yerel depoda `ham`, `islenmis` ve `tablolar` kovalarını oluşturup kapanır. Altı uzun süreli servisin çalışıyor olduğunu kontrol edin.
 
+Mevcut klonu güncellediyseniz doğrulamadan önce 3. adımdaki ilk komutu yeniden çalıştırarak Spark imajını hazırlayın.
+
 ### 4. Kafka, S3, MongoDB ve Spark bağlantılarını doğrulayın
 
 ```sh
@@ -125,7 +127,7 @@ Betik beş saniyede bir zaman damgası ve iki tablo yazdırır. Önceki çıktı
 
 #### Terminal 3 (isteğe bağlı) — Spark UI ve toplu analiz
 
-İlk iki terminal çalışmaya devam edebilir. Temiz kurulumda önce aşağıdaki **6. adımın iki komutunu Terminal 3’te** çalıştırın. Toplu iş sırasında [Spark UI](http://localhost:4040/) açılır. İş sonuçlarını yazdıktan sonra arayüz 180 saniye daha açık kalır. **Jobs** sekmesi işleri, **Stages** sekmesi aşamaları ve görev sürelerini gösterir.
+İlk iki terminal çalışmaya devam edebilir. Temiz kurulumda önce aşağıdaki **6. adımın iki komutunu Terminal 3’te** çalıştırın. Toplu iş sırasında [Spark UI](http://localhost:4040/) açılır. İş sonuçlarını yazınca terminal geri gelir. **Jobs** sekmesi işleri, **Stages** sekmesi aşamaları ve görev sürelerini gösterir.
 
 Toplu analiz daha önce bu Docker ortamında tamamlandıysa mevcut Delta tablosundan arayüzü yeniden açmak için Terminal 3’te yalnızca şu komutu çalıştırın:
 
@@ -158,10 +160,10 @@ docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/
 
 ```powershell
 docker compose exec -T araclar python araclar/uretici.py --grup G231210089 --sablon satis --toplu 100000 --gun 7
-docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/toplu_is.py --sablon satis --tekrar 3 --ui-bekle 180 --kanit /kit/kanit/yerel-toplu
+docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/toplu_is.py --sablon satis --tekrar 3 --kanit /kit/kanit/yerel-toplu
 ```
 
-Küçük denemenin sonuçları bilgisayarınızda `kanit/yerel-toplu/` altında oluşur. `sonuc_kategori.csv` ve `sonuc_sehir_gunluk.csv` dosyalarında veri satırları, `olcumler.csv` içinde süre ve satır sayıları, `explain-1.txt` ile `explain-2.txt` içinde sorgu planları görünmeli. Spark UI için işin 180 saniyelik bekleme aşamasında [localhost:4040](http://localhost:4040) adresini açın.
+Küçük denemenin sonuçları bilgisayarınızda `kanit/yerel-toplu/` altında oluşur. `sonuc_kategori.csv` ve `sonuc_sehir_gunluk.csv` dosyalarında veri satırları, `olcumler.csv` içinde süre ve satır sayıları, `explain-1.txt` ile `explain-2.txt` içinde sorgu planları görünmeli. Ekran görüntüsü almak için toplu iş komutuna `--ui-bekle 180` ekleyebilir veya Terminal 3’teki Spark UI komutuyla arayüzü sonradan açabilirsiniz.
 
 ### 7. Kapatma ve sorun giderme
 

@@ -94,7 +94,6 @@ services:
       - .:/kit
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
-      - spark-ivy:/opt/ivy          # indirilen kütüphaneler (ilk çalıştırmada bir kez)
       - spark-checkpoint:/checkpoint
     depends_on:
       kafka:
@@ -198,7 +197,6 @@ services:
       - .:/kit:ro
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./log4j2.properties:/opt/spark/conf/log4j2.properties:ro
-      - spark-ivy:/opt/ivy
       - spark-checkpoint:/checkpoint
     depends_on:
       kafka:
@@ -213,6 +211,5 @@ volumes:
   mongo-veri:
   kafka-veri:
   s3-veri:
-  spark-ivy:
   spark-checkpoint:
   es-veri:

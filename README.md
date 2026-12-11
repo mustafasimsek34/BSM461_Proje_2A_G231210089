@@ -146,6 +146,8 @@ Bu PowerShell komutu herhangi bir klasörden çalışır. macOS ve Linux’ta pr
 docker compose exec -T spark /opt/spark/bin/spark-submit --master 'local[2]' is/spark_ui_is.py --bekle 600
 ```
 
+Satış Delta tablosu henüz oluşturulmadıysa Terminal 3 küçük bir Spark denetim işi çalıştırır ve 4040 açık kalır. Gerçek satış sorgularını görmek için bu oturumu Ctrl+C ile kapatın, 6. adımdaki iki komutu sırasıyla tamamlayın ve Terminal 3 komutunu tekrar çalıştırın.
+
 Terminal 2 her tablonun altında [canlı satış panosu](http://localhost:8050/) bağlantısını gösterir. Terminal 3 [Spark UI](http://localhost:4040/) bağlantısını Spark başlayınca ve sorgular tamamlandığında yazdırır. Yukarıdaki `--bekle 600` komutu sorgulardan sonra arayüzü 10 dakika açık tutar. VS Code ve Windows Terminal'de bağlantıyı Ctrl tuşuna basılı tutup tıklayarak açabilirsiniz.
 
 **Gösterimi bitirme:** Terminal 1’de **Ctrl+C** ile üreticiyi durdurun. Son olayların tablolara yansımasını bekleyip Terminal 2’de **Ctrl+C** ile ekran çıktısını bitirin. Terminal 3’te toplu sonuçları kaydetmek istiyorsanız işin tamamlanmasını bekleyin. Servisleri kapatmak için 7. adıma geçin.

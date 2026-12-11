@@ -151,7 +151,25 @@ Bu komut kapsayıcıları kapatır ve verileri korur. Daha sonra mevcut verilerl
 | Port veya kapsayıcı adı kullanımda | `docker ps` ile sahibini bulun. Bu kurulum 9092, 8333, 4040, 27017 ve 8050 portlarını kullanır. Eski kit çalışıyorsa kendi klasöründe kapatın. |
 | İlk imaj veya Spark paketi inmiyor | Docker’ın internet/proxy erişimini kontrol edip hata veren adımı tekrarlayın. Bellek yetersizliğinde Docker’a ayrılan belleği kontrol edin. |
 | Pano boş veya açılmıyor | `docker compose --profile servis ps -a` ve `docker compose --profile servis logs --tail 80 satis-akis satis-pano` çalıştırın. Boyut tablolarının oluşturulduğunu ve üreticinin olay gönderdiğini kontrol edin. |
+| Üretici çalışıyor, ciro ve stok sabit | Canlı akışın durumuna bakın. Günlükte `Partition ... offset was changed` varsa aşağıdaki adımlarla yeni bir canlı görünüm açın. |
 | Linux’ta kanıt klasörüne yazma izni yok | Spark toplu işi kapsayıcıda root olarak çalışır. İşten önce klonda kendi kullanıcınızla yazılabilir bir çıktı klasörü oluşturun ve gerekirse yalnızca üretilen dosyaların sahipliğini düzeltin. |
+
+#### Kafka konumu eski checkpoint ile uyuşmuyorsa
+
+Bu işlem yerel demo içindir. Yeni klonun kökünde, `docker-compose.yml` ile aynı klasörde bulunan `.env` dosyasını açın veya oluşturun. Şu satırı ekleyin. Aynı anahtar zaten varsa değerini değiştirin. Her yeni denemede önceki denemelerden farklı bir ad seçin.
+
+```dotenv
+SATIS_DB=satis_canli_deneme02
+```
+
+Kurulumun 1–4. adımları tamamlandıysa aynı klasörde çalıştırın:
+
+```sh
+docker compose --profile servis up -d satis-akis satis-pano
+docker compose --profile servis ps satis-akis satis-pano
+```
+
+Akış ve pano aynı yeni MongoDB veritabanını kullanır. Spark checkpoint yolunu bu addan türetir ve Kafka’da hâlâ bulunan olayları ilk grupta işler. Önceki veritabanı ve checkpoint saklanır. İlk grup birikmiş olaylar nedeniyle daha uzun sürebilir. Ardından 5. adımdaki üretici ve tablo komutlarıyla yeni satış geldikçe işlem sayısının arttığını kontrol edin. `4040` toplu Spark arayüzüdür. Canlı satışın ilerlediğini `8050` panosundan veya `satis-akis` günlüklerinden izleyin.
 
 ## İsteğe bağlı deneyler ve belge üretimi
 

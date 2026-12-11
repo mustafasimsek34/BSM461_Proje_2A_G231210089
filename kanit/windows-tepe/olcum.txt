@@ -1,0 +1,12 @@
+producer_seconds=24.7662457
+28.0265542 {"events":1839,"cities":0,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:35:42.054Z","son_batch":0,"yazilan_batch":1}}
+34.4431986 {"events":28756,"cities":0,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:35:42.054Z","son_batch":0,"yazilan_batch":1}}
+41.5988408 {"events":63000,"cities":0,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:35:42.054Z","son_batch":0,"yazilan_batch":1}}
+47.4547532 {"events":86235,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:17.967Z","son_batch":1,"yazilan_batch":2}}
+54.3049213 {"events":86235,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:17.967Z","son_batch":1,"yazilan_batch":2}}
+60.19949 {"events":107502,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:17.967Z","son_batch":1,"yazilan_batch":2}}
+66.3530547 {"events":138504,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:17.967Z","son_batch":1,"yazilan_batch":2}}
+72.4515472 {"events":171257,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:17.967Z","son_batch":1,"yazilan_batch":2}}
+77.8247041 {"events":192000,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:48.919Z","son_batch":2,"yazilan_batch":3}}
+82.8631632 {"events":192000,"cities":9,"state":{"_id":"akis","checkpoint_id":"634e24b2-3536-46ee-8ba7-87ceb731bbc6","konu":"satislar-v2","watermark":"2 minutes","hazir":true,"guncelleme":"2026-12-11T14:36:51.222Z","son_batch":3}}
+pano_http=200 pano_batch=True

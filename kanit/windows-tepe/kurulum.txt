@@ -1,0 +1,9 @@
+﻿11 Aralık 2026 | Windows PowerShell 5.1, Docker Desktop Linux, 8 vCPU, 8225140736 bayt bellek
+Sürüm 4b438631006aa7c9bb20786d6496f209cd518196. Yerel Git deposundan yeni klon, yeni Compose projesi ve boş birimler. Mevcut kurulumla çakışmayı önlemek için deneme klonunda sabit kapsayıcı adları kaldırıldı ve ana makine portları dinamik atandı. Docker imaj oluşturma önbelleği kullanıldı.
+Sıra ve çıktılar
+1. docker compose --profile servis up -d --build --wait kafka s3 spark araclar mongo satis-pano
+2. docker compose run --rm --no-deps s3-kur: ham, islenmis ve tablolar oluşturuldu.
+3. araclar/dogrula.py ve is/dogrula_spark.py: Kafka yaz/oku, MongoDB, S3, DuckDB, Spark Parquet (1000 satır), Delta (2 sürüm) ve Spark Kafka okuması geçti.
+4. uretici.py --grup G231210089 --sablon satis --toplu 100000 --gun 7. toplu_is.py --sablon satis --tekrar 3 --kanit /kit/kanit/e2e. İki sorgu CSV’si, sorgu planları ve ölçümler bu dizinde. spark_ui_is.py --bekle 1 çıktısı: 8 kategori, 63 şehir-gün satırı, SPARK_UI_HAZIR.
+5. satis-akis başlatıldı. Boyutlar hazırlandı. Ayrı araç kapsayıcısında uretici.py --grup G231210089 --sablon satis --hiz 96000 --sure 2 --kirli-orani 0. Varsayılan %5 geç olay, 2 dk watermark. Tek üretici, iki üretim turu, tek deney. Komut başlangıcından dönüşüne kadar ölçüldü; --sure 2 iki turu ifade eder.
+6. olcum.txt: ilk değer komut süresi (s), sonraki satırlar üretici başlangıcından itibaren geçen süre (s) ve Mongo örnekleridir. son_batch tamamlanan gruptur. pano_http ve pano_batch, pano isteğinin durum kodu ve HTML'de son yazılan grubun varlığıdır. mongo.json son kesin belge sayımını içerir. spark.log mikro grup girdi sayıları ve işleme hızlarını içerir.

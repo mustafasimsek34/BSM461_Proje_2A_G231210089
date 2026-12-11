@@ -1,0 +1,39 @@
+Kategori,Metrik,Deger,Birim,Aciklama
+Z2_Format,JSON_Satir_Sayisi,100000,satir,Ham veri toplam kayit
+Z10_Kalite,Eksik_Alanli_Kayit,88,satir,En az bir beklenen anahtar bulunmuyor
+Z10_Kalite,Null_Degerli_Kayit,93,satir,En az bir beklenen anahtar açıkça JSON null
+Z10_Kalite,Bos_Metinli_Kayit,0,satir,En az bir beklenen alan boş metin
+Z10_Kalite,Gecersiz_JSON_Kayit,0,satir,JSON nesnesine ayrıştırılamayan satır
+Z10_Kalite,Kirli_Eksik_Kayit,181,adet,Karantinaya ayrılan benzersiz ham satır sayısı
+Z10_Kalite,Tekrar_Eden_Kayit,197,adet,Ayni siparis_id tekrari
+Z10_Kalite,Temiz_Kayit_Sayisi,99622,adet,Analize giren net kayit
+Z2_Format,Ham_JSON_Boyut,15419788,bayt,7 JSONL dosyası
+Z1_Olcek,Ortalama_Olay,154.198,bayt,Satır sonu dahil
+Z2_Format,Kontrol_JSON_Boyut,14068072,bayt,8 dosya
+Z2_Kodek,Parquet_snappy_Boyut,2133134,bayt,8 dosya
+Z2_Kodek,Parquet_snappy_Yazma,3.35,saniye,99622 satır
+Z2_Kodek,Parquet_zstd_Boyut,1327835,bayt,8 dosya
+Z2_Kodek,Parquet_zstd_Yazma,3.66,saniye,99622 satır
+Z2_Kodek,Parquet_gzip_Boyut,1335268,bayt,8 dosya
+Z2_Kodek,Parquet_gzip_Yazma,3.26,saniye,99622 satır
+Z2_Ayni_Sorgu,JSON_1,1.0664,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_snappy_1,0.577,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_zstd_1,0.5381,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_gzip_1,0.4882,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_snappy_2,0.492,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_zstd_2,0.5781,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_gzip_2,0.5159,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,JSON_2,0.5965,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_zstd_3,0.5819,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_gzip_3,0.6801,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,JSON_3,0.9957,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z2_Ayni_Sorgu,Parquet_snappy_3,0.6904,saniye,"COUNT(*)=99622, SUM(adet)=918315"
+Z4_Depo,Tarih_Bolumlu_Parquet_Dosya,56,adet,"Toplam 3117127 bayt, ort 55663 bayt/dosya"
+Z3_Bolumleme,urun_id_EnBuyukPay,26.06,yuzde,En yogun anahtar: 1
+Z3_Bolumleme,urun_id_MaxBolOrt_8Bolum,3.26,kat,8 bolumde en dolu / ortalama
+Z3_Bolumleme,magaza_id_EnBuyukPay,10.88,yuzde,En yogun anahtar: 19
+Z3_Bolumleme,magaza_id_MaxBolOrt_8Bolum,2.0,kat,8 bolumde en dolu / ortalama
+Z7_Delta,Surum_0_Satir,99622,satir,s3a://tablolar/satis-surum-deneyi/26fb34595c8540a0852a2f85b4a9d29a
+Z7_Delta,Surum_1_Satir,99722,satir,"100 ek satır, s3a://tablolar/satis-surum-deneyi/26fb34595c8540a0852a2f85b4a9d29a"
+Z5_Performans,SortMergeJoin_Ort_3Tekrar,2.971,saniye,Broadcast kapali join
+Z5_Performans,BroadcastJoin_Ort_3Tekrar,1.998,saniye,Broadcast acik join

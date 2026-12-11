@@ -1,0 +1,3 @@
+﻿→ Kafka 'satislar-v2' · acks=all · idempotent=açık
+→ Kafka 'satislar-v2' konusuna saniyede ~96000 olay · geç oranı 0.05 (en fazla 2 dk) · Ctrl+C ile dur
+Üretilen: 192000, Kafka onayı (tekrar dahil): 192369, hata: 0, bekleyen: 0

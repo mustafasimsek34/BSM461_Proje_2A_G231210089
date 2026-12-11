@@ -21,6 +21,10 @@ class SatisDeposu:
         eski = self.db.ayar.find_one({"_id": "akis"})
         if any(eski[k] != v for k, v in meta.items()):
             raise RuntimeError("MongoDB akış kimliği uyuşmuyor. Aynı checkpoint ve ayarları kullanın.")
+        if not eski.get("stok_alt_sinir"):
+            self.db.olay.create_index([("batch", 1), ("partition", 1), ("offset", 1)])
+            self.db.stok.update_many({"stok": {"$lt": 0}}, {"$set": {"stok": 0}})
+            self.db.ayar.update_one({"_id": "akis"}, {"$set": {"stok_alt_sinir": True}})
         if eski.get("hazir"):
             return
         self.db.olay.create_index("batch")
@@ -45,10 +49,15 @@ class SatisDeposu:
         if yazma:
             self.db.olay.bulk_write(yazma, ordered=False)
 
-        miktar, kuruslar, islemler = Counter(), Counter(), Counter()
-        for olay in self.db.olay.find({"batch": batch}):
+        stoklar = {r["_id"]: r["stok"] for r in self.db.stok.find({}, {"stok": 1})}
+        degisen = set()
+        kuruslar, islemler = Counter(), Counter()
+        for olay in self.db.olay.find({"batch": batch}).sort([("partition", 1), ("offset", 1)]):
             satis = olay["tur"] == "satis"
-            miktar[olay["urun_id"]] += -olay["adet"] if satis else olay["adet"]
+            urun = olay["urun_id"]
+            fark = -olay["adet"] if satis else olay["adet"]
+            stoklar[urun] = max(0, stoklar[urun] + fark)
+            degisen.add(urun)
             if satis:
                 anahtar = (olay["tarih"], olay["sehir"])
                 kuruslar[anahtar] += olay["kurus"]
@@ -62,10 +71,9 @@ class SatisDeposu:
             self.db.ciro.update_one({**anahtar, "son_batch": {"$ne": batch}},
                                     {"$inc": {"ciro_kurus": kurus, "islem_sayisi": islemler[tarih, sehir]},
                                      "$set": {"son_batch": batch, "guncelleme": simdi}})
-        for urun, fark in miktar.items():
+        for urun in degisen:
             self.db.stok.update_one({"_id": urun, "son_batch": {"$ne": batch}},
-                                    {"$inc": {"stok": fark},
-                                     "$set": {"son_batch": batch, "guncelleme": simdi}})
+                                    {"$set": {"stok": stoklar[urun], "son_batch": batch, "guncelleme": simdi}})
         self.db.ayar.update_one({"_id": "akis"}, {"$set": {"son_batch": batch, "guncelleme": simdi},
                                                 "$unset": {"yazilan_batch": ""}})
 

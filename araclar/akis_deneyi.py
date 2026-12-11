@@ -167,17 +167,19 @@ def kapsayici(a):
             gonder(kimlik, urun=500, adet=2)
             bosalt()
         bekle(lambda: gorunur(kimlik))
-        stoklar, cirolar, islemler = Counter(), Counter(), Counter()
-        for olay in depo.db.olay.find():
+        stoklar = {r["_id"]: r["baslangic_stok"] for r in depo.db.stok.find()}
+        cirolar, islemler = Counter(), Counter()
+        for olay in depo.db.olay.find().sort([("batch", 1), ("partition", 1), ("offset", 1)]):
             satis = olay["tur"] == "satis"
-            stoklar[olay["urun_id"]] += -olay["adet"] if satis else olay["adet"]
+            urun = olay["urun_id"]
+            stoklar[urun] = max(0, stoklar[urun] + (-olay["adet"] if satis else olay["adet"]))
             if satis:
                 anahtar = f"{olay['tarih']}|{olay['sehir']}"
                 cirolar[anahtar] += olay["kurus"]
                 islemler[anahtar] += 1
         assert depo.db.stok.count_documents({}) == 500
         assert depo.db.ciro.count_documents({}) == len(cirolar)
-        assert all(r["stok"] == r["baslangic_stok"] + stoklar[r["_id"]] for r in depo.db.stok.find())
+        assert all(r["stok"] == stoklar[r["_id"]] for r in depo.db.stok.find())
         assert all((r["ciro_kurus"], r["islem_sayisi"]) == (cirolar[r["_id"]], islemler[r["_id"]])
                    for r in depo.db.ciro.find())
         sonuc = {"olay": kimlik, "defter_kaydi": depo.db.olay.count_documents({"_id": kimlik}),

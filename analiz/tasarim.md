@@ -40,7 +40,7 @@ Normal Delta tablosu yalnızca temiz olayları tutar. Zaman yolculuğu, ayrı ta
 
 ## Z3 ve Z8 · Kafka, watermark ve tekrarlar
 
-Üretici satış olayını `siparis_id` ile sekiz bölüme dağıtır. Laboratuvar deneyi aynı 4.000 olayı `urun_id` ve `siparis_id` anahtarlarıyla ayrı Kafka konularına yollar ve teslim ofsetlerinin bölüm dağılımını karşılaştırır. Aynı olayın kopyaları aynı bölüme gider. Ürünün farklı hareketleri bölümler arası sıralanmaz. Stok işareti verilen hareketler toplandığı için sonuç, kabul edilen olay kümesine bağlıdır. Sıra-bağımlı stok rezervasyonu eklenecekse ürün bazlı sıralama yeniden tasarlanmalıdır.
+Üretici satış olayını `siparis_id` ile sekiz bölüme dağıtır. Laboratuvar deneyi aynı 4.000 olayı `urun_id` ve `siparis_id` anahtarlarıyla ayrı Kafka konularına yollar ve teslim ofsetlerinin bölüm dağılımını karşılaştırır. Aynı olayın kopyaları aynı bölüme gider. Ürünün farklı hareketleri bölümler arası sıralanmaz. Stok her olaydan sonra en az sıfırdır. Tek yazıcı mikro grupları sırayla işler; grup içinde Kafka bölüm numarası ve ofset sırasını kullanır. Bu sıra bölümler arasında olay zamanını garanti etmez. Sıra-bağımlı stok rezervasyonu eklenecekse ürün bazlı sıralama yeniden tasarlanmalıdır.
 
 Laboratuvarda RF=1 ile `acks=all` tek ISR kopyasını bekler. İdempotent üretici kendi yeniden denemelerini ayıklar. Uygulamanın aynı olayı iki defa göndermesi Spark ve MongoDB kimlik denetimine kalır. Üretimde başlangıç önerisi RF=3, minimum ISR=2 ve temiz lider seçimidir. Ağ bölünmesinde azınlık yazamaz. Sağlıklı ağda kopya onayı gecikmeyi artırır. Bu üretim tercihi PACELC açısından **PC/EC** yönündedir. Yerel tek düğümde ağ bölünmesi ve kopya çoğunluğu deneylenemez.
 
